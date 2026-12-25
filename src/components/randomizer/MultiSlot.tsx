@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from '@/components/layout/Link'
 import { useManifest, usePack } from '@/hooks/usePacks'
-import { useMultiRandomizer } from '@/hooks/useMultiRandomizer'
-import { defaultActiveFilters } from '@/utils/randomize'
+import { MAX_SLOTS, useMultiRandomizer } from '@/hooks/useMultiRandomizer'
+import { keepKnownFilters } from '@/utils/randomize'
 import { ANIMATION_MODES } from '@/utils/animation'
 import { downloadJson } from '@/utils/downloadJson'
 import { storageGet, storageSet } from '@/utils/storage'
@@ -42,8 +42,7 @@ export default function MultiSlot() {
   }, [multi.isAnySpinning, sound])
 
   const handleSpin = () => {
-    sound.playSpin()
-    multi.spin()
+    if (multi.spin()) sound.playSpin()
   }
 
   const packOptions = useMemo<PackOption[]>(() => {
@@ -80,6 +79,13 @@ export default function MultiSlot() {
     setConfigName('')
   }
 
+  function loadConfig(config: MultiSlotConfig) {
+    multi.loadSlots(config.slots)
+    // Saving under the same name updates it.
+    setConfigName(config.name)
+    setShowSaved(false)
+  }
+
   function deleteConfig(id: string) {
     const next = savedConfigs.filter((c) => c.id !== id)
     setSavedConfigs(next)
@@ -96,7 +102,7 @@ export default function MultiSlot() {
         if (Array.isArray(parsed)) {
           const merged = [
             ...savedConfigs,
-            ...parsed.filter((c) => !savedConfigs.find((s) => s.id === c.id)),
+            ...parsed.filter((c) => c?.slots?.length > 0 && !savedConfigs.find((s) => s.id === c.id)),
           ]
           setSavedConfigs(merged)
           storageSet(SAVED_KEY, merged)
@@ -145,11 +151,21 @@ export default function MultiSlot() {
           <ul className="space-y-2">
             {savedConfigs.map((cfg) => (
               <li key={cfg.id} className="flex items-center justify-between gap-3">
-                <span className="text-white text-sm">{cfg.name}</span>
+                <span className="flex-1 min-w-0 truncate text-white text-sm">{cfg.name}</span>
                 <span className="text-white/40 text-xs">{cfg.slots.length} slots</span>
                 <button
                   type="button"
+                  onClick={() => loadConfig(cfg)}
+                  disabled={multi.isAnySpinning}
+                  aria-label={`Load ${cfg.name}`}
+                  className="text-xs text-neon-acid/80 hover:text-neon-acid uppercase tracking-widest disabled:opacity-40"
+                >
+                  Load
+                </button>
+                <button
+                  type="button"
                   onClick={() => deleteConfig(cfg.id)}
+                  aria-label={`Delete ${cfg.name}`}
                   className="text-xs text-neon-pink/60 hover:text-neon-pink uppercase tracking-widest"
                 >
                   Delete
@@ -167,9 +183,11 @@ export default function MultiSlot() {
             slot={slot}
             index={idx}
             packOptions={packOptions}
-            onPackChange={(packId, pack) => {
-              const filters = pack ? defaultActiveFilters(pack) : {}
-              multi.updateSlot(slot.id, { packId, pack, activeFilters: filters, animation: null })
+            onPackChange={(packId) => {
+              multi.updateSlot(slot.id, { packId, pack: null, activeFilters: {}, animation: null })
+            }}
+            onPackLoaded={(pack) => {
+              multi.updateSlot(slot.id, { pack, activeFilters: keepKnownFilters(pack, slot.activeFilters) })
             }}
             onAnimationChange={(animation) => {
               multi.updateSlot(slot.id, { animation })
@@ -182,7 +200,7 @@ export default function MultiSlot() {
         ))}
       </div>
 
-      {multi.slots.length < 8 && (
+      {multi.slots.length < MAX_SLOTS && (
         <button
           type="button"
           onClick={multi.addSlot}
@@ -265,6 +283,7 @@ function SlotCard({
   index,
   packOptions,
   onPackChange,
+  onPackLoaded,
   onAnimationChange,
   onFiltersChange,
   onRemove,
@@ -272,19 +291,20 @@ function SlotCard({
   slot: ReturnType<typeof useMultiRandomizer>['slots'][number]
   index: number
   packOptions: PackOption[]
-  onPackChange: (packId: string, pack: Pack | null) => void
+  onPackChange: (packId: string | null) => void
+  onPackLoaded: (pack: Pack) => void
   onAnimationChange: (animation: AnimationMode | null) => void
   onFiltersChange: (filters: FilterValues) => void
   onRemove?: () => void
 }) {
-  const { pack } = usePack(slot.packId)
+  const { pack, error } = usePack(slot.packId)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   useEffect(() => {
     if (pack && pack.id === slot.packId && slot.pack?.id !== pack.id) {
-      onPackChange(pack.id, pack)
+      onPackLoaded(pack)
     }
-  }, [pack, slot.packId, slot.pack, onPackChange])
+  }, [pack, slot.packId, slot.pack, onPackLoaded])
 
   const utilities = packOptions.filter((p) => p.group === 'Utilities')
   const lists = packOptions.filter((p) => p.group === 'Lists')
@@ -304,11 +324,7 @@ function SlotCard({
 
         <select
           value={slot.packId ?? ''}
-          onChange={(e) => {
-            const val = e.currentTarget.value
-            if (!val) { onPackChange('', null); return }
-            onPackChange(val, null)
-          }}
+          onChange={(e) => onPackChange(e.currentTarget.value || null)}
           className="flex-1 min-w-0 bg-ink-veil text-white text-sm rounded-xl px-3 py-2 ring-1 ring-white/15 focus:ring-neon-violet outline-none cursor-pointer"
         >
           <option value="">Select…</option>
@@ -374,6 +390,8 @@ function SlotCard({
           ))}
         </select>
       </div>
+
+      {error && <p className="mt-2 pl-8 text-xs text-neon-pink">This list couldn’t be loaded. Pick another.</p>}
 
       {filtersOpen && hasFilters && slot.pack && (
         <SlotFilterEditor

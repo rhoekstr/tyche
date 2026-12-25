@@ -4,6 +4,7 @@ import {
   drawWithoutReplacement,
   filterItems,
   initDrawState,
+  keepKnownFilters,
   reconcileDrawState,
   shuffle,
   defaultActiveFilters,
@@ -29,6 +30,13 @@ const schema: FilterSchema = {
   region: { label: 'Region', multiSelect: true },
   spice: { label: 'Spice', multiSelect: true },
 }
+
+it('keepKnownFilters drops choices the list no longer has', () => {
+  const pack = { items, filters: schema } as Pack
+  expect(keepKnownFilters(pack, { region: ['Asia', 'Atlantis'], spice: ['Gone'], era: ['Old'] })).toEqual({
+    region: ['Asia'],
+  })
+})
 
 describe('filterItems', () => {
   it('returns all items when schema or active are missing', () => {

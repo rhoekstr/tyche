@@ -52,7 +52,7 @@ Combine up to 8 lists or utilities into one decision. Each slot has:
 - Filter editor (gear icon next to the picker; opens chip toggles for that list's filter dimensions)
 - × remove
 
-Save named configurations; export/import as JSON.
+Save named configurations, then Load, Delete, or export/import them as JSON. Loading brings back each slot's list, animation and filters, dropping any filter choices the list no longer has. Saving under the same name updates it.
 
 ### New List (`/custom`)
 Build a custom list. Two tabs:
@@ -182,7 +182,7 @@ Below every non-slot animation, renders the full result text + icon when `result
 
 - **`usePacks`** — manifest fetch + per-pack fetch with module-level cache. `useManifest` returns the index, `usePack(id)` returns one pack. `registerPack(pack)` injects a pack into the cache (used for utility synthetic packs).
 - **`useRandomizer(pack, activeFilters)`** — pool, current result, `isSpinning`, spin / markSpinComplete / reshuffle, plus warning state for exhaustion.
-- **`useMultiRandomizer(initialCount, instant)`** — per-slot version. Each slot has its own pack, filters, animation override, draw state, result, and spin ID. `spin()` computes all results synchronously, then staggers each slot's stop time.
+- **`useMultiRandomizer(initialCount, instant)`** — per-slot version. Each slot has its own pack, filters, animation override, draw state, result, and spin ID. `spin()` computes all results synchronously, then staggers each slot's stop time. `loadSlots()` replaces every slot with a saved set.
 - **`useFilters(pack)`** — manages a `FilterValues` object for one pack. Per-dimension: setFilter, toggleValue, selectAll, clearAll. Cached per-pack across the session.
 - **`usePreferences`** — `soundEnabled`, `animationSpeed`, `reducedMotion`. One shared store, synced across tabs via `storage` event. `durationFor(mode)` returns the speed-adjusted animation duration. `reducedMotion` is on when either the setting or the device asks for it: animations jump to their final frame, Custom Roll stops at once, and `[data-reduced-motion]` in `index.css` turns off CSS motion.
 - **`useSound`** — procedural Web Audio tones. `playSpin()` (sawtooth blip), `playLand()` (major-third chord). All gated on `prefs.soundEnabled`. AudioContext is created lazily on first user gesture.

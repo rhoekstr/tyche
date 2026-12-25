@@ -92,6 +92,17 @@ export function reconcileDrawState(
   return { remaining: [...remaining, ...missing], drawn }
 }
 
+/** Drops filter choices the list no longer offers, such as from an old saved roll. */
+export function keepKnownFilters(pack: Pack, active: FilterValues): FilterValues {
+  const out: FilterValues = {}
+  for (const dim of Object.keys(pack.filters ?? {})) {
+    const known = new Set(pack.items.flatMap((item) => item.filters?.[dim] ?? []))
+    const values = (active[dim] ?? []).filter((v) => known.has(v))
+    if (values.length > 0) out[dim] = values
+  }
+  return out
+}
+
 export function defaultActiveFilters(pack: Pack): FilterValues {
   // Default: no filter on any dimension. The user opts in by selecting
   // chips. Empty / missing dim entries are treated as "accept anything"

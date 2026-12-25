@@ -18,8 +18,12 @@ interface FilterDraft {
   /** display label (e.g. "Park") */
   label: string
   multiSelect: boolean
-  values: string[]
+  /** the values exactly as typed, separated by commas */
+  valuesText: string
 }
+
+/** "EPCOT, Magic Kingdom," becomes ["EPCOT", "Magic Kingdom"]. */
+const splitValues = (text: string) => [...new Set(text.split(',').map((v) => v.trim()).filter(Boolean))]
 
 const emptyItem = (): ItemDraft => ({ value: '', icon: '', shortLabel: '', filters: {} })
 
@@ -71,10 +75,10 @@ export default function CustomPackBuilder() {
     for (const f of filters) {
       const key = f.key.trim()
       const label = f.label.trim() || key
-      const values = f.values.map((v) => v.trim()).filter(Boolean)
+      const values = splitValues(f.valuesText)
       if (!key || values.length === 0) continue
       schema[key] = { label, multiSelect: f.multiSelect }
-      defaults[key] = [...values]
+      defaults[key] = values
     }
     const hasFilters = Object.keys(schema).length > 0
 
@@ -186,12 +190,8 @@ export default function CustomPackBuilder() {
   const addFilter = () =>
     setFilters((prev) => [
       ...prev,
-      { key: `filter${prev.length + 1}`, label: `Filter ${prev.length + 1}`, multiSelect: true, values: [] },
+      { key: `filter${prev.length + 1}`, label: `Filter ${prev.length + 1}`, multiSelect: true, valuesText: '' },
     ])
-  const updateFilterValues = (idx: number, raw: string) => {
-    const values = raw.split(',').map((v) => v.trim()).filter(Boolean)
-    updateFilter(idx, { values })
-  }
 
   return (
     <section className="mx-auto max-w-3xl pt-6 pb-12">
@@ -305,8 +305,8 @@ export default function CustomPackBuilder() {
                   </div>
                   <input
                     type="text"
-                    value={f.values.join(', ')}
-                    onChange={(e) => updateFilterValues(idx, e.currentTarget.value)}
+                    value={f.valuesText}
+                    onChange={(e) => updateFilter(idx, { valuesText: e.currentTarget.value })}
                     placeholder="Values, comma separated (e.g. EPCOT, Magic Kingdom, …)"
                     className="w-full px-3 py-1.5 rounded-lg bg-ink-soft ring-1 ring-white/15 text-white text-sm outline-none focus:ring-neon-violet"
                   />
@@ -372,7 +372,7 @@ export default function CustomPackBuilder() {
                     <div className="space-y-1.5">
                       {filters.map((f) => {
                         const selected = new Set(it.filters[f.key] ?? [])
-                        const usableValues = f.values.filter(Boolean)
+                        const usableValues = splitValues(f.valuesText)
                         if (usableValues.length === 0) return null
                         return (
                           <div key={f.key} className="flex flex-wrap items-center gap-1.5">

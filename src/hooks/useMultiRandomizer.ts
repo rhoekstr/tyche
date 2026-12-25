@@ -7,6 +7,7 @@ import {
   reconcileDrawState,
   type DrawState,
 } from '@/utils/randomize'
+import type { SlotConfig } from '@/types/config'
 import { resolveSampling, type AnimationMode, type FilterValues, type Pack, type PackItem } from '@/types/pack'
 
 export interface SlotState {
@@ -26,6 +27,7 @@ export type SlotUpdate = Partial<Pick<SlotState, 'packId' | 'pack' | 'activeFilt
 
 const MIN_STOP_MS = 1000
 const STAGGER_MS = 350
+export const MAX_SLOTS = 8
 
 export function useMultiRandomizer(initialCount: number, instant: boolean) {
   const [slots, setSlots] = useState<SlotState[]>(() =>
@@ -35,10 +37,11 @@ export function useMultiRandomizer(initialCount: number, instant: boolean) {
   const [isAnySpinning, setIsAnySpinning] = useState(false)
   const stopTimers = useRef<ReturnType<typeof setTimeout>[]>([])
 
-  const canSpin = !isAnySpinning && slots.some((s) => s.packId !== null)
+  const canSpin = !isAnySpinning && slots.some((s) => s.pack !== null)
 
-  const spin = useCallback(() => {
-    if (isAnySpinning) return
+  /** Returns false when there was nothing to spin. */
+  const spin = useCallback((): boolean => {
+    if (isAnySpinning) return false
 
     // Compute results synchronously before animation starts
     const results: (PackItem | null)[] = slots.map((slot) => {
@@ -57,6 +60,9 @@ export function useMultiRandomizer(initialCount: number, instant: boolean) {
       drawStates.current.set(stateKey, r.state)
       return r.item
     })
+
+    // Every list may still be loading, or filtered down to nothing.
+    if (results.every((r) => r === null)) return false
 
     // Mark all slots as spinning with new spinId
     setSlots((prev) =>
@@ -91,6 +97,7 @@ export function useMultiRandomizer(initialCount: number, instant: boolean) {
       }, delay)
       stopTimers.current.push(timer)
     })
+    return true
   }, [slots, isAnySpinning, instant])
 
   const addSlot = useCallback(() => {
@@ -108,12 +115,25 @@ export function useMultiRandomizer(initialCount: number, instant: boolean) {
         if (s.id !== id) return s
         const next = { ...s, ...update }
         // Reset draw state when pack changes
-        if (update.packId && update.packId !== s.packId) {
+        if (update.packId !== undefined && update.packId !== s.packId) {
           drawStates.current.delete(id)
           next.result = null
         }
         return next
       }),
+    )
+  }, [])
+
+  /** Replaces every slot with a saved set. Each list fills in once it has loaded. */
+  const loadSlots = useCallback((saved: SlotConfig[]) => {
+    drawStates.current.clear()
+    setSlots(
+      saved.slice(0, MAX_SLOTS).map((s, i) => ({
+        ...makeSlot(i),
+        packId: s.packId || null,
+        activeFilters: s.filters ?? {},
+        animation: s.animation ?? null,
+      })),
     )
   }, [])
 
@@ -132,7 +152,7 @@ export function useMultiRandomizer(initialCount: number, instant: boolean) {
     [],
   )
 
-  return { slots, isAnySpinning, canSpin, spin, addSlot, removeSlot, updateSlot, reorderSlots }
+  return { slots, isAnySpinning, canSpin, spin, addSlot, removeSlot, updateSlot, loadSlots, reorderSlots }
 }
 
 function makeSlot(index: number): SlotState {
