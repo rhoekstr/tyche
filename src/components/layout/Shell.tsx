@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import Link from '@/components/layout/Link'
+import { usePathname } from '@/utils/navigation'
 import { DesktopUtilityNav, MobileUtilityBar } from './UtilityStrip'
 
 export default function Shell({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation()
+  const pathname = usePathname()
 
   return (
     <div className="min-h-dvh flex flex-col">

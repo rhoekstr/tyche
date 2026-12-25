@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import Link from '@/components/layout/Link'
+import { usePageId } from '@/utils/navigation'
 import { usePack } from '@/hooks/usePacks'
 import { useRandomizer } from '@/hooks/useRandomizer'
 import { useFilters } from '@/hooks/useFilters'
@@ -12,7 +13,7 @@ import FilterPanel from './FilterPanel'
 import type { AnimationMode } from '@/types/pack'
 
 export default function Randomizer() {
-  const { id } = useParams<{ id: string }>()
+  const id = usePageId()
   const { pack, loading, error } = usePack(id)
 
   const filters = useFilters(pack ?? null)

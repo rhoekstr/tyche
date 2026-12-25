@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import Link from '@/components/layout/Link'
 import { deleteCustomPack, loadCustomPacks, saveCustomPack } from '@/utils/customPacks'
 import { downloadJson } from '@/utils/downloadJson'
 import { inferDefaultAnimation } from '@/utils/inferAnimation'

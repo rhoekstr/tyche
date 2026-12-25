@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import Link from '@/components/layout/Link'
 import { useManifest, usePack } from '@/hooks/usePacks'
 import { useMultiRandomizer } from '@/hooks/useMultiRandomizer'
 import { defaultActiveFilters } from '@/utils/randomize'

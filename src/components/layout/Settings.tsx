@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import Link from '@/components/layout/Link'
 import { storageGet, storageSet } from '@/utils/storage'
 import { deleteCustomPack, loadCustomPacks } from '@/utils/customPacks'
 import { downloadJson } from '@/utils/downloadJson'

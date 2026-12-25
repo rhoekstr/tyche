@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import Pages from '@/components/layout/Pages'
 import Shell from '@/components/layout/Shell'
 import Home from '@/components/layout/Home'
 import About from '@/components/layout/About'
@@ -15,19 +15,21 @@ import SlotPicker from '@/components/utilities/SlotPicker'
 export default function App() {
   return (
     <Shell>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/pack/:id" element={<Randomizer />} />
-        <Route path="/multi" element={<MultiSlot />} />
-        <Route path="/custom" element={<CustomPackBuilder />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/utility/coin" element={<CoinFlip />} />
-        <Route path="/utility/dice" element={<DiceRoll />} />
-        <Route path="/utility/rps" element={<RPS />} />
-        <Route path="/utility/card" element={<CardDraw />} />
-        <Route path="/utility/slot" element={<SlotPicker />} />
-      </Routes>
+      <Pages
+        pages={{
+          '/': <Home />,
+          '/pack/:id': <Randomizer />,
+          '/multi': <MultiSlot />,
+          '/custom': <CustomPackBuilder />,
+          '/settings': <Settings />,
+          '/about': <About />,
+          '/utility/coin': <CoinFlip />,
+          '/utility/dice': <DiceRoll />,
+          '/utility/rps': <RPS />,
+          '/utility/card': <CardDraw />,
+          '/utility/slot': <SlotPicker />,
+        }}
+      />
     </Shell>
   )
 }

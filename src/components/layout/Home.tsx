@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import Link from '@/components/layout/Link'
 import { useManifest } from '@/hooks/usePacks'
 import { UTILITIES } from '@/utils/utilityPacks'
 import type { ManifestEntry } from '@/types/pack'

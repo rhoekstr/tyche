@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import Link from '@/components/layout/Link'
+import { usePathname } from '@/utils/navigation'
 import { UTILITIES } from '@/utils/utilityPacks'
 
 /** Desktop sidebar nav — shown only on md+ */
 export function DesktopUtilityNav() {
-  const { pathname } = useLocation()
+  const pathname = usePathname()
   return (
     <nav aria-label="Utilities" className="flex flex-col gap-1">
       {UTILITIES.map(({ path, emoji, label }) => (
@@ -27,7 +28,7 @@ export function DesktopUtilityNav() {
 
 /** Mobile fixed bottom bar — shown only below md */
 export function MobileUtilityBar() {
-  const { pathname } = useLocation()
+  const pathname = usePathname()
   const isFullScreen =
     pathname.startsWith('/pack/') || pathname.startsWith('/utility/')
   const [expanded, setExpanded] = useState(false)

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import Link from '@/components/layout/Link'
 import { drawWithReplacement, drawWithoutReplacement, initDrawState, type DrawState } from '@/utils/randomize'
 import CardAnimation from '@/components/animations/CardAnimation'
 import ResultLabel from '@/components/animations/ResultLabel'

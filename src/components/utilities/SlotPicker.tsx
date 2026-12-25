@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import Link from '@/components/layout/Link'
 import { useManifest, usePack } from '@/hooks/usePacks'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useSound } from '@/hooks/useSound'
