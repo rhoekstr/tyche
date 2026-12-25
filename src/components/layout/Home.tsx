@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import Link from '@/components/layout/Link'
 import { useManifest } from '@/hooks/usePacks'
+import { customListEntries } from '@/utils/customPacks'
 import { UTILITIES } from '@/utils/utilityPacks'
 import type { ManifestEntry } from '@/types/pack'
 
-function scoreSearch(entry: ManifestEntry, query: string): number {
+type ListEntry = Pick<ManifestEntry, 'id' | 'meta'>
+
+function scoreSearch(entry: ListEntry, query: string): number {
   const q = query.toLowerCase()
   const words = q.split(/\s+/).filter(Boolean)
   if (words.length === 0) return 1
@@ -26,7 +29,12 @@ export default function Home() {
   const { manifest, loading, error } = useManifest()
   const [query, setQuery] = useState('')
 
-  const packs = useMemo(() => manifest?.packs ?? [], [manifest])
+  // The user's own lists come first. One with a built-in list's id replaces it.
+  const [custom] = useState(customListEntries)
+  const packs = useMemo(() => {
+    const ids = new Set(custom.map((e) => e.id))
+    return [...custom, ...(manifest?.packs ?? []).filter((e) => !ids.has(e.id))]
+  }, [custom, manifest])
 
   const filtered = useMemo(() => {
     if (!query.trim()) return packs
@@ -40,7 +48,7 @@ export default function Home() {
   // Group by level1 when no search query
   const grouped = useMemo(() => {
     if (query.trim()) return null
-    const map = new Map<string, ManifestEntry[]>()
+    const map = new Map<string, ListEntry[]>()
     for (const e of filtered) {
       const key = e.meta.hierarchy.level1
       if (!map.has(key)) map.set(key, [])
@@ -145,7 +153,7 @@ export default function Home() {
   )
 }
 
-function PackGrid({ entries }: { entries: ManifestEntry[] }) {
+function PackGrid({ entries }: { entries: ListEntry[] }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
       {entries.map((entry) => (

@@ -25,7 +25,7 @@ The app was originally called **So Random!** — renamed to **Tyche** mid-2026 a
 ## App surface
 
 ### Home (`/`)
-Browse all official and custom lists, grouped by hierarchy (Food & Drink → Cuisines → World Cuisines, etc.). Includes a search box and a "Suggest a List" link to `coffee@awrylabs.com`.
+Browse all lists: the user's own first, under "Your Lists", then the official ones grouped by hierarchy (Food & Drink → Cuisines → World Cuisines, etc.). Includes a search box and a "Suggest a List" link to `coffee@awrylabs.com`.
 
 ### Pack page (`/pack/:id`)
 Spin a single list. Components:
