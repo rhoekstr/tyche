@@ -94,7 +94,16 @@ export default function About() {
           <p>
             Everything runs in your browser. Custom lists, saved Custom Rolls, and preferences
             live in your device's local storage. Nothing is uploaded; there's no account, no
-            tracking, no server-side anything. The app itself is a static site.
+            tracking, no server-side anything. The app itself is a static site.{' '}
+            <a
+              href="https://awrylabs.com/tyche/privacy/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-neon-cyan hover:text-white underline"
+            >
+              Read the privacy policy
+            </a>
+            .
           </p>
         </section>
 
