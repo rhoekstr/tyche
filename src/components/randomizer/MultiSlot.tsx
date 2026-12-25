@@ -18,6 +18,9 @@ const SAVED_KEY = 'multi-configs'
 
 ensureUtilityPacksRegistered()
 
+/** Kept outside the component: a new function each render would restart spins. */
+const noop = () => {}
+
 export default function MultiSlot() {
   const { manifest } = useManifest()
   const { reducedMotion, durationFor } = usePreferences()
@@ -206,7 +209,7 @@ export default function MultiSlot() {
                     result={slot.result}
                     spinId={slot.spinId}
                     isSpinning={slot.isSpinning}
-                    onComplete={() => {}}
+                    onComplete={noop}
                     durationMs={reducedMotion ? durationFor(mode) : undefined}
                   />
                   {mode !== 'slot' && <ResultLabel item={slot.result} isSpinning={slot.isSpinning} />}

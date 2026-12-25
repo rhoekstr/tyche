@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
-import type { AnimationProps } from '@/utils/animation'
+import { randomItem, type AnimationProps } from '@/utils/animation'
 import ParticleBurst from './ParticleBurst'
 
 const ITEM_HEIGHT = 96
@@ -17,7 +17,6 @@ export default function SlotMachine({
   const [strip, setStrip] = useState<PackItem[]>([])
   const [burstTrigger, setBurstTrigger] = useState(0)
   const reelRef = useRef<HTMLDivElement>(null)
-  const completeFiredRef = useRef(false)
 
   const displayPool = useMemo(
     () => (pool.length > 0 ? pool : result ? [result] : []),
@@ -26,12 +25,8 @@ export default function SlotMachine({
 
   useEffect(() => {
     if (!isSpinning || !result || displayPool.length === 0) return
-    completeFiredRef.current = false
 
-    const filler: PackItem[] = []
-    for (let i = 0; i < PADDING_ITEMS; i++) {
-      filler.push(displayPool[Math.floor(Math.random() * displayPool.length)]!)
-    }
+    const filler = Array.from({ length: PADDING_ITEMS }, () => randomItem(displayPool, result))
     const newStrip = [...filler, result]
 
     const raf = requestAnimationFrame(() => {
@@ -49,8 +44,6 @@ export default function SlotMachine({
     })
 
     const handle = setTimeout(() => {
-      if (completeFiredRef.current) return
-      completeFiredRef.current = true
       setBurstTrigger((n) => n + 1)
       onComplete()
     }, durationMs + 20)

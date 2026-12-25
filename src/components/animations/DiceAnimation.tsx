@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
-import { easeOutCubic, spinProgress, type AnimationProps } from '@/utils/animation'
+import { easeOutCubic, randomItem, runSpin, type AnimationProps } from '@/utils/animation'
 import { faceLabel } from '@/utils/faceText'
 
 type FaceKey = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
@@ -58,8 +58,6 @@ export default function DiceAnimation({
   onComplete,
   durationMs = 1400,
 }: AnimationProps) {
-  const completeFiredRef = useRef(false)
-  const rafRef = useRef<number>(0)
   const cubeRef = useRef<HTMLDivElement>(null)
   const [faceItems, setFaceItems] = useState<Record<FaceKey, PackItem | null>>(() => ({
     front: result,
@@ -71,79 +69,43 @@ export default function DiceAnimation({
   }))
 
   useEffect(() => {
+    const rotate = (rx: number, ry: number) => {
+      if (cubeRef.current) cubeRef.current.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`
+    }
     if (!isSpinning || !result) {
-      if (cubeRef.current) cubeRef.current.style.transform = 'rotateX(0deg) rotateY(0deg)'
+      rotate(0, 0)
       return
     }
-    completeFiredRef.current = false
 
-    const pickItem = (): PackItem =>
-      pool.length > 0 ? (pool[Math.floor(Math.random() * pool.length)] ?? result) : result
+    const pick = () => randomItem(pool, result)
+    const lastUpdate = { front: 0, back: 0, right: 0, left: 0, top: 0, bottom: 0 }
 
-    const start = performance.now()
-    const lastUpdate: Record<FaceKey, number> = {
-      front: 0,
-      back: 0,
-      right: 0,
-      left: 0,
-      top: 0,
-      bottom: 0,
-    }
-    let frontHasBeenHidden = false
+    return runSpin(durationMs, {
+      start() {
+        setFaceItems({ front: pick(), back: pick(), right: pick(), left: pick(), top: pick(), bottom: pick() })
+      },
+      frame(t, now) {
+        const rx = easeOutQuart(t) * TOTAL_X
+        const ry = easeOutCubic(t) * TOTAL_Y
+        rotate(rx, ry)
 
-    const frame = (now: number) => {
-      const t = spinProgress(now, start, durationMs)
-      const rx = easeOutQuart(t) * TOTAL_X
-      const ry = easeOutCubic(t) * TOTAL_Y
-      if (cubeRef.current) {
-        cubeRef.current.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`
-      }
-
-      // Once the resting face (front) has been hidden at any point in this
-      // spin, every later refresh of front uses `result`. This way when the
-      // cube settles and front rotates back into view at t=1, it's already
-      // showing the final value — no swap-pop.
-      let pendingUpdates: Partial<Record<FaceKey, PackItem>> | null = null
-      for (const key of FACE_KEYS) {
-        const [, , wz] = rotateNormal(FACE_NORMALS[key], rx, ry)
-        const hidden = wz < HIDDEN_THRESHOLD
-        if (key === 'front' && hidden) frontHasBeenHidden = true
-        if (hidden && now - lastUpdate[key] >= FACE_UPDATE_MS) {
-          if (!pendingUpdates) pendingUpdates = {}
-          pendingUpdates[key] = key === 'front' && frontHasBeenHidden ? result : pickItem()
+        // Refresh faces only while they are turned away. The front always gets
+        // `result`, so when the cube settles and the front comes back into view
+        // it is already showing the final value (no swap-pop).
+        const updates: Partial<Record<FaceKey, PackItem>> = {}
+        for (const key of FACE_KEYS) {
+          const [, , wz] = rotateNormal(FACE_NORMALS[key], rx, ry)
+          if (wz >= HIDDEN_THRESHOLD || now - lastUpdate[key] < FACE_UPDATE_MS) continue
+          updates[key] = key === 'front' ? result : pick()
           lastUpdate[key] = now
         }
-      }
-      if (pendingUpdates) {
-        setFaceItems((prev) => ({ ...prev, ...pendingUpdates }))
-      }
-
-      if (t < 1) {
-        rafRef.current = requestAnimationFrame(frame)
-      } else {
+        if (Object.keys(updates).length > 0) setFaceItems((prev) => ({ ...prev, ...updates }))
+      },
+      done() {
         setFaceItems((prev) => ({ ...prev, front: result }))
-        if (cubeRef.current) {
-          cubeRef.current.style.transform = `rotateX(${TOTAL_X}deg) rotateY(${TOTAL_Y}deg)`
-        }
-        if (!completeFiredRef.current) {
-          completeFiredRef.current = true
-          onComplete()
-        }
-      }
-    }
-
-    rafRef.current = requestAnimationFrame((now) => {
-      setFaceItems({
-        front: pickItem(),
-        back: pickItem(),
-        right: pickItem(),
-        left: pickItem(),
-        top: pickItem(),
-        bottom: pickItem(),
-      })
-      frame(now)
+        onComplete()
+      },
     })
-    return () => cancelAnimationFrame(rafRef.current)
   }, [spinId, isSpinning, result, pool, durationMs, onComplete])
 
   const lit = result !== null

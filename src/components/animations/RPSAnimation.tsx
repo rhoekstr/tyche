@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
-import { easeOutCubic, spinProgress, type AnimationProps } from '@/utils/animation'
+import { easeOutCubic, runSpin, type AnimationProps } from '@/utils/animation'
 import { shuffle } from '@/utils/randomize'
 
 const SIZE = 168
@@ -36,79 +36,52 @@ export default function RPSAnimation({
   onComplete,
   durationMs = 1300,
 }: AnimationProps) {
-  const completeFiredRef = useRef(false)
-  const rafRef = useRef<number>(0)
   const prismRef = useRef<HTMLDivElement>(null)
 
   const [faceItems, setFaceItems] = useState<FaceTriple>(() => previewFaces(pool))
   const [activeFaceIdx, setActiveFaceIdx] = useState<number>(0)
 
   useEffect(() => {
+    const rotate = (deg: number) => {
+      if (prismRef.current) prismRef.current.style.transform = `rotateY(${deg}deg)`
+    }
     if (!isSpinning) {
       // Idle: with no result yet, face front for the preview; otherwise
       // leave the prism exactly where the last spin landed it.
-      if (!result && prismRef.current) prismRef.current.style.transform = 'rotateY(0deg)'
+      if (!result) rotate(0)
       return
     }
     if (!result) return
-    completeFiredRef.current = false
 
     const resultSlot = Math.floor(Math.random() * 3)
-    const initial = pickInitialFaces(pool, result, resultSlot)
-
     const finalRot = TOTAL_ROTATION + 120 * resultSlot
-    const start = performance.now()
+    const showResult = () =>
+      setFaceItems((prev) => prev.map((item, i) => (i === resultSlot ? result : item)) as FaceTriple)
     let resultLockedIn = false
 
-    const frame = (now: number) => {
-      const t = spinProgress(now, start, durationMs)
-      const rot = easeOutCubic(t) * finalRot
-      if (prismRef.current) prismRef.current.style.transform = `rotateY(${rot}deg)`
+    return runSpin(durationMs, {
+      start() {
+        setFaceItems(pickInitialFaces(pool, result, resultSlot))
+      },
+      frame(t) {
+        const deg = easeOutCubic(t) * finalRot
+        rotate(deg)
 
-      // Result-face world-Z normal: cos((rot - 120*resultSlot) deg). When that
-      // goes < ~0 the result face is back-facing — invisible — so we can swap
-      // its content to the actual result without the user noticing.
-      if (!resultLockedIn) {
-        const angle = ((rot - 120 * resultSlot) * Math.PI) / 180
-        if (Math.cos(angle) < -0.3) {
-          setFaceItems((prev) => {
-            const next = [...prev] as FaceTriple
-            next[resultSlot] = result
-            return next
-          })
+        // Once the result's face is turned away, swap the result in unseen.
+        const angle = ((deg - 120 * resultSlot) * Math.PI) / 180
+        if (!resultLockedIn && Math.cos(angle) < -0.3) {
+          showResult()
           resultLockedIn = true
         }
-      }
-
-      const normalizedRot = ((rot % 360) + 360) % 360
-      const facing = Math.round(normalizedRot / 120) % 3
-      setActiveFaceIdx(facing)
-
-      if (t < 1) {
-        rafRef.current = requestAnimationFrame(frame)
-      } else {
-        // Defensive: ensure the resting slot has the result, in case the
-        // rotation never crossed the hidden threshold (shouldn't happen at
-        // 4 full turns but cheap insurance).
-        setFaceItems((prev) => {
-          const next = [...prev] as FaceTriple
-          next[resultSlot] = result
-          return next
-        })
-        if (prismRef.current) prismRef.current.style.transform = `rotateY(${finalRot}deg)`
+        setActiveFaceIdx(Math.round((deg % 360) / 120) % 3)
+      },
+      done() {
+        // In case no frame happened to fall while the face was hidden.
+        showResult()
         setActiveFaceIdx(resultSlot)
-        if (!completeFiredRef.current) {
-          completeFiredRef.current = true
-          onComplete()
-        }
-      }
-    }
-
-    rafRef.current = requestAnimationFrame((now) => {
-      setFaceItems(initial)
-      frame(now)
+        onComplete()
+      },
     })
-    return () => cancelAnimationFrame(rafRef.current)
   }, [spinId, isSpinning, result, pool, durationMs, onComplete])
 
   const lit = result !== null

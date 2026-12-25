@@ -1,84 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useFlip } from '@/hooks/useFlip'
 import type { PackItem } from '@/types/pack'
-import { easeOutCubic, spinProgress, type AnimationProps } from '@/utils/animation'
-
-const TOTAL_ROTATION = 1440
+import type { AnimationProps } from '@/utils/animation'
 
 const RED_SUITS = new Set(['♥', '♦', '❤️', '♦️', '♥️'])
 
-export default function CardAnimation({
-  pool,
-  result,
-  spinId,
-  isSpinning,
-  onComplete,
-  durationMs = 1000,
-}: AnimationProps) {
-  const completeFiredRef = useRef(false)
-  const rafRef = useRef<number>(0)
-  const cardRef = useRef<HTMLDivElement>(null)
-  const [frontItem, setFrontItem] = useState<PackItem | null>(result)
-
-  useEffect(() => {
-    if (!isSpinning || !result) {
-      if (cardRef.current) cardRef.current.style.transform = 'rotateY(0deg)'
-      return
-    }
-    completeFiredRef.current = false
-
-    const pickItem = (): PackItem =>
-      pool.length > 0 ? (pool[Math.floor(Math.random() * pool.length)] ?? result) : result
-
-    const start = performance.now()
-    let lastPhase = 0
-    const numPhases = TOTAL_ROTATION / 180
-
-    const frame = (now: number) => {
-      const t = spinProgress(now, start, durationMs)
-      const rot = easeOutCubic(t) * TOTAL_ROTATION
-      if (cardRef.current) cardRef.current.style.transform = `rotateY(${rot}deg)`
-
-      // Update front face's content while it's hidden. The last update
-      // before completion locks in `result`, so when the front rotates
-      // back into view at t=1 it's already showing the final value.
-      const phase = Math.floor(rot / 180)
-      if (phase !== lastPhase) {
-        lastPhase = phase
-        if (phase % 2 === 1) {
-          setFrontItem(phase === numPhases - 1 ? result : pickItem())
-        }
-      }
-
-      if (t < 1) {
-        rafRef.current = requestAnimationFrame(frame)
-      } else {
-        setFrontItem(result)
-        if (cardRef.current) cardRef.current.style.transform = `rotateY(${TOTAL_ROTATION}deg)`
-        if (!completeFiredRef.current) {
-          completeFiredRef.current = true
-          onComplete()
-        }
-      }
-    }
-
-    rafRef.current = requestAnimationFrame((now) => {
-      setFrontItem(pickItem())
-      frame(now)
-    })
-    return () => cancelAnimationFrame(rafRef.current)
-  }, [spinId, isSpinning, result, pool, durationMs, onComplete])
-
-  const lit = result !== null
-  const shownFront = isSpinning && result ? frontItem : result
+export default function CardAnimation(props: AnimationProps) {
+  const { ref, front } = useFlip(props, props.durationMs ?? 1000)
+  const lit = props.result !== null
 
   return (
     <div className="flex justify-center" style={{ perspective: '900px' }}>
       <div
-        ref={cardRef}
+        ref={ref}
         className="relative w-36 h-52 will-change-transform"
         style={{ transformStyle: 'preserve-3d', transform: 'rotateY(0deg)' }}
       >
-        <CardFront item={shownFront} lit={lit} />
+        <CardFront item={front} lit={lit} />
         <CardBack />
       </div>
     </div>

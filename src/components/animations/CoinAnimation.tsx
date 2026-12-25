@@ -1,89 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useFlip } from '@/hooks/useFlip'
 import type { PackItem } from '@/types/pack'
-import { easeOutCubic, spinProgress, type AnimationProps } from '@/utils/animation'
+import type { AnimationProps } from '@/utils/animation'
 import { faceLabel } from '@/utils/faceText'
 
-const TOTAL_ROTATION = 1440
-
-export default function CoinAnimation({
-  pool,
-  result,
-  spinId,
-  isSpinning,
-  onComplete,
-  durationMs = 1200,
-}: AnimationProps) {
-  const completeFiredRef = useRef(false)
-  const rafRef = useRef<number>(0)
-  const coinRef = useRef<HTMLDivElement>(null)
-  const [frontItem, setFrontItem] = useState<PackItem | null>(result)
-  const [backItem, setBackItem] = useState<PackItem | null>(null)
-
-  useEffect(() => {
-    if (!isSpinning || !result) {
-      if (coinRef.current) coinRef.current.style.transform = 'rotateY(0deg)'
-      return
-    }
-    completeFiredRef.current = false
-
-    const pickItem = (): PackItem =>
-      pool.length > 0 ? (pool[Math.floor(Math.random() * pool.length)] ?? result) : result
-
-    const start = performance.now()
-    let lastPhase = 0
-    const numPhases = TOTAL_ROTATION / 180
-
-    const frame = (now: number) => {
-      const t = spinProgress(now, start, durationMs)
-      const rot = easeOutCubic(t) * TOTAL_ROTATION
-      if (coinRef.current) coinRef.current.style.transform = `rotateY(${rot}deg)`
-
-      const phase = Math.floor(rot / 180)
-      if (phase !== lastPhase) {
-        lastPhase = phase
-        // Front is hidden during odd phases. The LAST odd phase before
-        // completion is when we lock the result onto the front face,
-        // so it's already showing the result by the time the rotation
-        // brings the front back into view at t=1 (no swap-pop).
-        if (phase % 2 === 1) {
-          setFrontItem(phase === numPhases - 1 ? result : pickItem())
-        } else {
-          setBackItem(pickItem())
-        }
-      }
-
-      if (t < 1) {
-        rafRef.current = requestAnimationFrame(frame)
-      } else {
-        setFrontItem(result)
-        if (coinRef.current) coinRef.current.style.transform = `rotateY(${TOTAL_ROTATION}deg)`
-        if (!completeFiredRef.current) {
-          completeFiredRef.current = true
-          onComplete()
-        }
-      }
-    }
-
-    rafRef.current = requestAnimationFrame((now) => {
-      setFrontItem(pickItem())
-      setBackItem(pickItem())
-      frame(now)
-    })
-    return () => cancelAnimationFrame(rafRef.current)
-  }, [spinId, isSpinning, result, pool, durationMs, onComplete])
-
-  const lit = result !== null
-  const shownFront = isSpinning && result ? frontItem : result
+export default function CoinAnimation(props: AnimationProps) {
+  const { ref, front, back } = useFlip(props, props.durationMs ?? 1200)
+  const lit = props.result !== null
 
   return (
     <div className="flex justify-center" style={{ perspective: '800px' }}>
       <div
-        ref={coinRef}
+        ref={ref}
         className="relative w-48 h-48 will-change-transform"
         style={{ transformStyle: 'preserve-3d', transform: 'rotateY(0deg)' }}
       >
-        <CoinFace side="front" item={shownFront} lit={lit} />
-        <CoinFace side="back" item={backItem} lit={lit} />
+        <CoinFace side="front" item={front} lit={lit} />
+        <CoinFace side="back" item={back} lit={lit} />
       </div>
     </div>
   )
