@@ -29,6 +29,7 @@ export default function ParticleBurst({ trigger, count = 24 }: Props) {
 
   useEffect(() => {
     if (trigger === 0) return
+    if (document.documentElement.hasAttribute('data-reduced-motion')) return
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')

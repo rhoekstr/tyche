@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
-import { easeOutCubic, type AnimationProps } from '@/utils/animation'
+import { easeOutCubic, spinProgress, type AnimationProps } from '@/utils/animation'
 import { faceLabel } from '@/utils/faceText'
 
 type FaceKey = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
@@ -92,7 +92,7 @@ export default function DiceAnimation({
     let frontHasBeenHidden = false
 
     const frame = (now: number) => {
-      const t = Math.min((now - start) / durationMs, 1)
+      const t = spinProgress(now, start, durationMs)
       const rx = easeOutQuart(t) * TOTAL_X
       const ry = easeOutCubic(t) * TOTAL_Y
       if (cubeRef.current) {

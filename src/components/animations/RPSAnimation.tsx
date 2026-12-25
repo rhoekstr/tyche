@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
-import { easeOutCubic, type AnimationProps } from '@/utils/animation'
+import { easeOutCubic, spinProgress, type AnimationProps } from '@/utils/animation'
 import { shuffle } from '@/utils/randomize'
 
 const SIZE = 168
@@ -61,7 +61,7 @@ export default function RPSAnimation({
     let resultLockedIn = false
 
     const frame = (now: number) => {
-      const t = Math.min((now - start) / durationMs, 1)
+      const t = spinProgress(now, start, durationMs)
       const rot = easeOutCubic(t) * finalRot
       if (prismRef.current) prismRef.current.style.transform = `rotateY(${rot}deg)`
 

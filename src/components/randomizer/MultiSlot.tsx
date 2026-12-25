@@ -9,6 +9,7 @@ import { storageGet, storageSet } from '@/utils/storage'
 import { ensureUtilityPacksRegistered, UTILITY_PACK_OPTIONS } from '@/utils/utilityPacks'
 import AnimationStage from '@/components/animations/AnimationStage'
 import ResultLabel from '@/components/animations/ResultLabel'
+import { usePreferences } from '@/hooks/usePreferences'
 import { useSound } from '@/hooks/useSound'
 import type { MultiSlotConfig, SlotConfig } from '@/types/config'
 import type { AnimationMode, FilterValues, Pack } from '@/types/pack'
@@ -19,7 +20,8 @@ ensureUtilityPacksRegistered()
 
 export default function MultiSlot() {
   const { manifest } = useManifest()
-  const multi = useMultiRandomizer(2)
+  const { reducedMotion, durationFor } = usePreferences()
+  const multi = useMultiRandomizer(2, reducedMotion)
   const sound = useSound()
   const [configName, setConfigName] = useState('')
   const [savedConfigs, setSavedConfigs] = useState<MultiSlotConfig[]>(
@@ -205,6 +207,7 @@ export default function MultiSlot() {
                     spinId={slot.spinId}
                     isSpinning={slot.isSpinning}
                     onComplete={() => {}}
+                    durationMs={reducedMotion ? durationFor(mode) : undefined}
                   />
                   {mode !== 'slot' && <ResultLabel item={slot.result} isSpinning={slot.isSpinning} />}
                 </div>

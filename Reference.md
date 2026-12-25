@@ -64,7 +64,7 @@ Saved lists appear at the bottom with Open / Export / Delete.
 ### Settings (`/settings`)
 - Sound on/off (controls the procedural Web Audio tones)
 - Animation speed: slow / normal / fast
-- Reduced motion toggle
+- Reduced motion toggle (also on whenever the device asks for reduced motion)
 - "Your Lists" — link to manage, button to clear all
 - Export All Data / Import Backup (preferences, custom lists, saved configs)
 
@@ -117,7 +117,7 @@ Adding a new official list = drop a JSON file in `public/data/packs/` and add a 
 
 ### Custom lists
 
-Created via `/custom`, stored under `localStorage["tyche:custom-packs"]` as an array of `Pack`. Custom lists are hot-injected into the pack cache via `registerPack(pack)` so the rest of the app treats them like any other list.
+Created via `/custom`, stored under `localStorage["tyche:custom-packs"]` as an array of `Pack`. `fetchPack(id)` looks there before the official manifest, so the rest of the app treats them like any other list.
 
 ### Utility "synthetic" packs
 
@@ -180,11 +180,11 @@ Below every non-slot animation, renders the full result text + icon when `result
 
 ## Hooks
 
-- **`usePacks`** — manifest fetch + per-pack fetch with module-level cache. `useManifest` returns the index, `usePack(id)` returns one pack. `registerPack(pack)` injects a pack into the cache (used for custom lists and utility synthetic packs).
+- **`usePacks`** — manifest fetch + per-pack fetch with module-level cache. `useManifest` returns the index, `usePack(id)` returns one pack. `registerPack(pack)` injects a pack into the cache (used for utility synthetic packs).
 - **`useRandomizer(pack, activeFilters)`** — pool, current result, `isSpinning`, spin / markSpinComplete / reshuffle, plus warning state for exhaustion.
 - **`useMultiRandomizer(initialCount)`** — per-slot version. Each slot has its own pack, filters, animation override, draw state, result, and spin ID. `spin()` computes all results synchronously, then staggers each slot's stop time.
 - **`useFilters(pack)`** — manages a `FilterValues` object for one pack. Per-dimension: setFilter, toggleValue, selectAll, clearAll. Cached per-pack across the session.
-- **`usePreferences`** — `soundEnabled`, `animationSpeed`, `reducedMotion`. Synced across tabs via `storage` event. `durationFor(mode)` returns the speed-adjusted animation duration.
+- **`usePreferences`** — `soundEnabled`, `animationSpeed`, `reducedMotion`. One shared store, synced across tabs via `storage` event. `durationFor(mode)` returns the speed-adjusted animation duration. `reducedMotion` is on when either the setting or the device asks for it: animations jump to their final frame, Custom Roll stops at once, and `[data-reduced-motion]` in `index.css` turns off CSS motion.
 - **`useSound`** — procedural Web Audio tones. `playSpin()` (sawtooth blip), `playLand()` (major-third chord). All gated on `prefs.soundEnabled`. AudioContext is created lazily on first user gesture.
 
 ---

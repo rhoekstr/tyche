@@ -27,7 +27,7 @@ export type SlotUpdate = Partial<Pick<SlotState, 'packId' | 'pack' | 'activeFilt
 const MIN_STOP_MS = 1000
 const STAGGER_MS = 350
 
-export function useMultiRandomizer(initialCount = 2) {
+export function useMultiRandomizer(initialCount: number, instant: boolean) {
   const [slots, setSlots] = useState<SlotState[]>(() =>
     Array.from({ length: initialCount }, (_, i) => makeSlot(i)),
   )
@@ -79,7 +79,7 @@ export function useMultiRandomizer(initialCount = 2) {
       .filter((i) => i !== -1)
 
     activeSlotsIndices.forEach((slotIdx, order) => {
-      const delay = MIN_STOP_MS + order * STAGGER_MS + Math.random() * 150
+      const delay = instant ? 0 : MIN_STOP_MS + order * STAGGER_MS + Math.random() * 150
       const timer = setTimeout(() => {
         setSlots((prev) =>
           prev.map((s, i) => (i === slotIdx ? { ...s, isSpinning: false } : s)),
@@ -91,7 +91,7 @@ export function useMultiRandomizer(initialCount = 2) {
       }, delay)
       stopTimers.current.push(timer)
     })
-  }, [slots, isAnySpinning])
+  }, [slots, isAnySpinning, instant])
 
   const addSlot = useCallback(() => {
     setSlots((prev) => [...prev, makeSlot(prev.length)])

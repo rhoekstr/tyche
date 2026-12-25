@@ -125,3 +125,11 @@
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+/* ── Reduced motion ─────────────────────────────────────────────────────── */
+
+/* Set in usePreferences.ts, from the app setting or the device's own. */
+[data-reduced-motion] * {
+  animation: none !important;
+  transition: none !important;
+}

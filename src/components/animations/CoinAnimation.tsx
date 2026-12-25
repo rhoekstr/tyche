@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
-import { easeOutCubic, type AnimationProps } from '@/utils/animation'
+import { easeOutCubic, spinProgress, type AnimationProps } from '@/utils/animation'
 import { faceLabel } from '@/utils/faceText'
 
 const TOTAL_ROTATION = 1440
@@ -34,7 +34,7 @@ export default function CoinAnimation({
     const numPhases = TOTAL_ROTATION / 180
 
     const frame = (now: number) => {
-      const t = Math.min((now - start) / durationMs, 1)
+      const t = spinProgress(now, start, durationMs)
       const rot = easeOutCubic(t) * TOTAL_ROTATION
       if (coinRef.current) coinRef.current.style.transform = `rotateY(${rot}deg)`
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { findCustomPack } from '@/utils/customPacks'
 import type { Manifest, Pack } from '@/types/pack'
 
 const MANIFEST_URL = `${import.meta.env.BASE_URL}data/manifest.json`
@@ -33,9 +34,12 @@ async function fetchManifest(): Promise<Manifest> {
   return manifestPromise
 }
 
-async function fetchPack(id: string): Promise<Pack> {
+export async function fetchPack(id: string): Promise<Pack> {
   const cached = packCache.get(id)
   if (cached) return cached
+  // Read from storage every time, so edits, imports and deletions show up.
+  const custom = findCustomPack(id)
+  if (custom) return custom
   const manifest = await fetchManifest()
   const entry = manifest.packs.find((p) => p.id === id)
   if (!entry) throw new Error(`Unknown pack: ${id}`)
