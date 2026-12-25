@@ -12,4 +12,4 @@ npm run lint
 npm run build
 ```
 
-Built with React, TypeScript, Vite and Tailwind. [Reference.md](./Reference.md) covers how it works and how to add a list.
+Built with Preact, TypeScript, Vite and Tailwind. [Reference.md](./Reference.md) covers how it works and how to add a list.

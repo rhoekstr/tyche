@@ -78,7 +78,7 @@ export default function DiceRoll() {
           max={1000}
           placeholder="Custom"
           value={customInput}
-          onChange={(e) => { setCustomInput(e.target.value); setResult(null) }}
+          onChange={(e) => { setCustomInput(e.currentTarget.value); setResult(null) }}
           disabled={isSpinning}
           className="w-24 px-3 py-2 rounded-xl bg-ink-veil text-white text-sm text-center ring-1 ring-white/20 focus:ring-neon-violet outline-none placeholder:text-white/40 disabled:opacity-50"
         />

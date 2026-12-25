@@ -87,7 +87,7 @@ export default function MultiSlot() {
   }
 
   function importConfig(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+    const file = e.currentTarget.files?.[0]
     if (!file) return
     const reader = new FileReader()
     reader.onload = (ev) => {
@@ -106,7 +106,7 @@ export default function MultiSlot() {
       }
     }
     reader.readAsText(file)
-    e.target.value = ''
+    e.currentTarget.value = ''
   }
 
   return (
@@ -234,7 +234,7 @@ export default function MultiSlot() {
           <input
             type="text"
             value={configName}
-            onChange={(e) => setConfigName(e.target.value)}
+            onChange={(e) => setConfigName(e.currentTarget.value)}
             onKeyDown={(e) => e.key === 'Enter' && saveConfig()}
             placeholder="Name this roll…"
             className="px-4 py-2 rounded-xl bg-ink-veil ring-1 ring-white/15 focus:ring-neon-violet outline-none text-white text-sm placeholder:text-white/40 w-52"
@@ -305,7 +305,7 @@ function SlotCard({
         <select
           value={slot.packId ?? ''}
           onChange={(e) => {
-            const val = e.target.value
+            const val = e.currentTarget.value
             if (!val) { onPackChange('', null); return }
             onPackChange(val, null)
           }}
@@ -362,7 +362,7 @@ function SlotCard({
         <select
           value={slot.animation ?? ''}
           onChange={(e) => {
-            const val = e.target.value
+            const val = e.currentTarget.value
             onAnimationChange(val ? (val as AnimationMode) : null)
           }}
           disabled={!slot.packId}

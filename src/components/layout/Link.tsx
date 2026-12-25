@@ -1,7 +1,7 @@
-import type { AnchorHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { navigate } from '@/utils/navigation'
 
-type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }
+type Props = Omit<ComponentProps<'a'>, 'href' | 'role'> & { to: string }
 
 /** A link to another page of the app, without a reload. Clicks meant to open a
  *  new tab or window are left to the browser. */

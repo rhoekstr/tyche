@@ -154,7 +154,7 @@ interface AnimationProps {
 }
 ```
 
-`AnimationStage` switches on `mode` and renders the right one.
+`AnimationStage` switches on `mode` and renders the right one. Coin, card, dice and RPS all run on `runSpin` (`src/utils/animation.ts`), which calls `start`, then `frame(t)` with `t` going from 0 to 1, then `done`. Coin and card also share the flip itself, in `useFlip`.
 
 ### Slot machine (`SlotMachine.tsx`)
 A vertical reel of 24 padding items + the result. Direct CSS `translate3d` animation with cubic-bezier easing. On completion, fires a confetti burst (`ParticleBurst`) and reveals the result with a flash.
@@ -163,7 +163,7 @@ A vertical reel of 24 padding items + the result. Direct CSS `translate3d` anima
 True two-sided 3D disc using `transform-style: preserve-3d` and `backface-visibility: hidden`. Rotates Y from 0° → 1440° (4 full turns) on `requestAnimationFrame`. While the rotation is in progress, on each 180° boundary into back-visible we randomize the front face's content. On the **last** odd-numbered phase before completion, the front is locked to `result` so when it rotates back into view at t=1, no swap-pop.
 
 ### Dice (`DiceAnimation.tsx`)
-3D cube with six positioned faces (`rotateY ±90/180/0` and `rotateX ±90`, each `translateZ(half)`). Tumbles with `rotateX(720°) rotateY(1080°)` using different easing per axis. Per frame, computes each face's world-space normal Z and refreshes content of any face whose normal Z is below `-0.3` (definitely back-facing) at most every 100ms. Once the front face has been hidden at any point during the spin, every later refresh of front uses `result`, so the cube settles cleanly with no swap.
+3D cube with six positioned faces (`rotateY ±90/180/0` and `rotateX ±90`, each `translateZ(half)`). Tumbles with `rotateX(720°) rotateY(1080°)` using different easing per axis. Per frame, computes each face's world-space normal Z and refreshes content of any face whose normal Z is below `-0.3` (definitely back-facing) at most every 100ms. The front face is only ever refreshed with `result`, so the cube settles cleanly with no swap.
 
 ### Card (`CardAnimation.tsx`)
 Like the coin but rectangular. Front face renders a card layout when items have a suit-style icon (rank in corners, big suit centered, red for ♥/♦), otherwise just centered text. Back face is a decorative gradient pattern. Same multi-flip + last-phase-lock pattern as the coin.
@@ -182,7 +182,7 @@ Below every non-slot animation, renders the full result text + icon when `result
 
 - **`usePacks`** — manifest fetch + per-pack fetch with module-level cache. `useManifest` returns the index, `usePack(id)` returns one pack. `registerPack(pack)` injects a pack into the cache (used for utility synthetic packs).
 - **`useRandomizer(pack, activeFilters)`** — pool, current result, `isSpinning`, spin / markSpinComplete / reshuffle, plus warning state for exhaustion.
-- **`useMultiRandomizer(initialCount)`** — per-slot version. Each slot has its own pack, filters, animation override, draw state, result, and spin ID. `spin()` computes all results synchronously, then staggers each slot's stop time.
+- **`useMultiRandomizer(initialCount, instant)`** — per-slot version. Each slot has its own pack, filters, animation override, draw state, result, and spin ID. `spin()` computes all results synchronously, then staggers each slot's stop time.
 - **`useFilters(pack)`** — manages a `FilterValues` object for one pack. Per-dimension: setFilter, toggleValue, selectAll, clearAll. Cached per-pack across the session.
 - **`usePreferences`** — `soundEnabled`, `animationSpeed`, `reducedMotion`. One shared store, synced across tabs via `storage` event. `durationFor(mode)` returns the speed-adjusted animation duration. `reducedMotion` is on when either the setting or the device asks for it: animations jump to their final frame, Custom Roll stops at once, and `[data-reduced-motion]` in `index.css` turns off CSS motion.
 - **`useSound`** — procedural Web Audio tones. `playSpin()` (sawtooth blip), `playLand()` (major-third chord). All gated on `prefs.soundEnabled`. AudioContext is created lazily on first user gesture.
@@ -191,13 +191,13 @@ Below every non-slot animation, renders the full result text + icon when `result
 
 ## Tech stack
 
-- **Vite 8** + **React 19** + **TypeScript 6**
+- **Vite 8** + **Preact 11** (imported as `react` through `preact/compat`) + **TypeScript 6**
 - **Tailwind CSS 4** via `@tailwindcss/vite` (no postcss config; theme tokens in `src/index.css` under `@theme`)
-- **react-router-dom 7** for client-side routing
+- A small router of our own: `Link`, `Pages` and `utils/navigation.ts`
 - **vitest** for unit tests, **oxlint** for linting
 - `scripts/deploy.sh` for deploys (commits the build to the `gh-pages` branch)
 
-Shipped JS is ~308 KB / 92 KB gzipped. CSS is ~46 KB / 8 KB gzipped.
+Shipped JS is ~93 KB / 28 KB gzipped. CSS is ~49 KB / 8 KB gzipped.
 
 ## Project layout
 
@@ -221,6 +221,8 @@ src/
       CustomPackBuilder.tsx            # the New List page
     layout/
       Shell.tsx                        # header + sidebar + main outlet
+      Pages.tsx                        # shows the page for the current path
+      Link.tsx                         # changes page without a reload
       UtilityStrip.tsx                 # desktop sidebar utility nav + mobile bottom bar
       Home.tsx                         # browse / search lists
       About.tsx                        # explanatory page
@@ -242,6 +244,7 @@ src/
     useFilters.ts
     usePreferences.ts
     useSound.ts
+    useFlip.ts                         # the coin and card flip
   utils/
     randomize.ts                       # filterItems, drawWith*, shuffle, etc.
     randomize.test.ts
@@ -249,9 +252,10 @@ src/
     faceText.ts                        # smart font sizing for small faces
     inferAnimation.ts                  # 2 → coin, 4/6/8/10/12/20 → dice, ≤52 → card, else slot
     utilityPacks.ts                    # synthetic Coin/Dice/Cards/RPS packs, the card deck, utility menu
-    animation.ts                       # AnimationProps, ANIMATION_MODES, shared easing
+    animation.ts                       # AnimationProps, ANIMATION_MODES, runSpin, easing
     customPacks.ts                     # load / save / delete user-built lists
     downloadJson.ts                    # export helper
+    navigation.ts                      # usePathname, usePageId, navigate
   types/
     pack.ts                            # Pack, PackItem, FilterSchema, AnimationMode, sampling
     config.ts                          # MultiSlotConfig, UserPreferences
@@ -297,7 +301,7 @@ The list shows up immediately after a refresh — no rebuild needed in dev, just
 
 ## Adding an animation
 
-1. Create `src/components/animations/MyAnimation.tsx` matching the `AnimationProps` interface in `src/utils/animation.ts`.
+1. Create `src/components/animations/MyAnimation.tsx` matching the `AnimationProps` interface in `src/utils/animation.ts`, and use `runSpin` from the same file for the frame loop.
 2. Extend the `AnimationMode` union in `src/types/pack.ts`.
 3. Add the `mode` case in `AnimationStage.tsx`.
 4. Add an emoji + label to `ANIMATION_MODES` in `src/utils/animation.ts`.

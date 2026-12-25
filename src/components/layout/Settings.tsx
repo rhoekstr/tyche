@@ -28,7 +28,7 @@ export default function Settings() {
   }
 
   function importAll(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+    const file = e.currentTarget.files?.[0]
     if (!file) return
     const reader = new FileReader()
     reader.onload = (ev) => {
@@ -50,7 +50,7 @@ export default function Settings() {
       }
     }
     reader.readAsText(file)
-    e.target.value = ''
+    e.currentTarget.value = ''
   }
 
   function clearCustomPacks() {

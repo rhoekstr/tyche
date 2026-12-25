@@ -68,7 +68,7 @@ export default function Home() {
           type="search"
           placeholder="Search lists…"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => setQuery(e.currentTarget.value)}
           className="w-full pl-11 pr-4 py-3 rounded-2xl bg-ink-veil ring-1 ring-white/15 focus:ring-neon-violet outline-none text-white placeholder:text-white/40 text-sm"
         />
       </div>

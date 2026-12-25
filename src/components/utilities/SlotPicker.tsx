@@ -55,7 +55,7 @@ export default function SlotPicker() {
         <select
           value={packId}
           onChange={(e) => {
-            setPackId(e.target.value)
+            setPackId(e.currentTarget.value)
             setResult(null)
           }}
           disabled={isSpinning}

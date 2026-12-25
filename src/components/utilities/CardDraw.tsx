@@ -71,8 +71,8 @@ export default function CardDraw() {
             type="checkbox"
             checked={withReplacement}
             onChange={(e) => {
-              setWithReplacement(e.target.checked)
-              if (e.target.checked) {
+              setWithReplacement(e.currentTarget.checked)
+              if (e.currentTarget.checked) {
                 setExhaustedWarning(false)
               }
             }}

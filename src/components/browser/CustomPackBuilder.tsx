@@ -229,14 +229,14 @@ export default function CustomPackBuilder() {
               <input
                 type="text"
                 value={icon}
-                onChange={(e) => setIcon(e.target.value)}
+                onChange={(e) => setIcon(e.currentTarget.value)}
                 placeholder="🎯"
                 className="w-16 px-3 py-3 text-center rounded-xl bg-ink-veil ring-1 ring-white/15 focus:ring-neon-violet outline-none text-white text-xl"
               />
               <input
                 type="text"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => setTitle(e.currentTarget.value)}
                 placeholder="List title…"
                 className="flex-1 px-4 py-3 rounded-xl bg-ink-veil ring-1 ring-white/15 focus:ring-neon-violet outline-none text-white placeholder:text-white/40"
               />
@@ -244,7 +244,7 @@ export default function CustomPackBuilder() {
             <input
               type="text"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => setDescription(e.currentTarget.value)}
               placeholder="Short description (optional)"
               className="w-full px-4 py-3 rounded-xl bg-ink-veil ring-1 ring-white/15 focus:ring-neon-violet outline-none text-white placeholder:text-white/40"
             />
@@ -274,14 +274,14 @@ export default function CustomPackBuilder() {
                     <input
                       type="text"
                       value={f.key}
-                      onChange={(e) => updateFilter(idx, { key: e.target.value.replace(/\s+/g, '') })}
+                      onChange={(e) => updateFilter(idx, { key: e.currentTarget.value.replace(/\s+/g, '') })}
                       placeholder="key"
                       className="px-3 py-1.5 rounded-lg bg-ink-soft ring-1 ring-white/15 text-white text-sm outline-none focus:ring-neon-violet w-32"
                     />
                     <input
                       type="text"
                       value={f.label}
-                      onChange={(e) => updateFilter(idx, { label: e.target.value })}
+                      onChange={(e) => updateFilter(idx, { label: e.currentTarget.value })}
                       placeholder="Label"
                       className="px-3 py-1.5 rounded-lg bg-ink-soft ring-1 ring-white/15 text-white text-sm outline-none focus:ring-neon-violet flex-1 min-w-[8rem]"
                     />
@@ -289,7 +289,7 @@ export default function CustomPackBuilder() {
                       <input
                         type="checkbox"
                         checked={f.multiSelect}
-                        onChange={(e) => updateFilter(idx, { multiSelect: e.target.checked })}
+                        onChange={(e) => updateFilter(idx, { multiSelect: e.currentTarget.checked })}
                         className="accent-neon-violet w-4 h-4"
                       />
                       Multi-select
@@ -306,7 +306,7 @@ export default function CustomPackBuilder() {
                   <input
                     type="text"
                     value={f.values.join(', ')}
-                    onChange={(e) => updateFilterValues(idx, e.target.value)}
+                    onChange={(e) => updateFilterValues(idx, e.currentTarget.value)}
                     placeholder="Values, comma separated (e.g. EPCOT, Magic Kingdom, …)"
                     className="w-full px-3 py-1.5 rounded-lg bg-ink-soft ring-1 ring-white/15 text-white text-sm outline-none focus:ring-neon-violet"
                   />
@@ -337,14 +337,14 @@ export default function CustomPackBuilder() {
                     <input
                       type="text"
                       value={it.value}
-                      onChange={(e) => updateItem(idx, { value: e.target.value })}
+                      onChange={(e) => updateItem(idx, { value: e.currentTarget.value })}
                       placeholder="Value (required)"
                       className="flex-1 min-w-[10rem] px-3 py-1.5 rounded-lg bg-ink-soft ring-1 ring-white/15 text-white text-sm outline-none focus:ring-neon-violet"
                     />
                     <input
                       type="text"
                       value={it.icon}
-                      onChange={(e) => updateItem(idx, { icon: e.target.value })}
+                      onChange={(e) => updateItem(idx, { icon: e.currentTarget.value })}
                       placeholder="🌶"
                       title="Icon (emoji)"
                       className="w-14 px-2 py-1.5 rounded-lg bg-ink-soft ring-1 ring-white/15 text-white text-base text-center outline-none focus:ring-neon-violet"
@@ -352,7 +352,7 @@ export default function CustomPackBuilder() {
                     <input
                       type="text"
                       value={it.shortLabel}
-                      onChange={(e) => updateItem(idx, { shortLabel: e.target.value })}
+                      onChange={(e) => updateItem(idx, { shortLabel: e.currentTarget.value })}
                       placeholder="Short label"
                       title="Short label (used when value too long for a face)"
                       className="w-32 px-3 py-1.5 rounded-lg bg-ink-soft ring-1 ring-white/15 text-white text-sm outline-none focus:ring-neon-violet"
@@ -413,7 +413,7 @@ export default function CustomPackBuilder() {
               <div className="flex gap-2">
                 <textarea
                   value={bulkText}
-                  onChange={(e) => setBulkText(e.target.value)}
+                  onChange={(e) => setBulkText(e.currentTarget.value)}
                   rows={3}
                   placeholder={'Pizza\nPasta\nRamen'}
                   className="flex-1 px-3 py-2 rounded-lg bg-ink-veil ring-1 ring-white/15 text-white text-sm outline-none focus:ring-neon-violet resize-y font-mono"
@@ -445,7 +445,7 @@ export default function CustomPackBuilder() {
         <div className="mt-6 space-y-4">
           <textarea
             value={jsonRaw}
-            onChange={(e) => { setJsonRaw(e.target.value); setJsonError('') }}
+            onChange={(e) => { setJsonRaw(e.currentTarget.value); setJsonError('') }}
             rows={14}
             placeholder={'{\n  "id": "my-pack",\n  "version": "1.0",\n  "meta": { ... },\n  "items": [ ... ]\n}'}
             className="w-full px-4 py-3 rounded-xl bg-ink-veil ring-1 ring-white/15 focus:ring-neon-violet outline-none text-white/90 placeholder:text-white/30 resize-y font-mono text-sm"
