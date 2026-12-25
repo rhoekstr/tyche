@@ -1,15 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
+import { easeOutCubic, type AnimationProps } from '@/utils/animation'
 import { faceLabel } from '@/utils/faceText'
-
-interface Props {
-  pool: PackItem[]
-  result: PackItem | null
-  spinId: number
-  isSpinning: boolean
-  onComplete: () => void
-  durationMs?: number
-}
 
 type FaceKey = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
 type Vec3 = [number, number, number]
@@ -42,7 +34,6 @@ const TOTAL_Y = 1080
 const FACE_UPDATE_MS = 100
 const HIDDEN_THRESHOLD = -0.3
 
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4)
 
 /** World-space normal of a face after parent rotation `rotateX(rx) rotateY(ry)`.
@@ -66,7 +57,7 @@ export default function DiceAnimation({
   isSpinning,
   onComplete,
   durationMs = 1400,
-}: Props) {
+}: AnimationProps) {
   const completeFiredRef = useRef(false)
   const rafRef = useRef<number>(0)
   const cubeRef = useRef<HTMLDivElement>(null)
@@ -81,7 +72,6 @@ export default function DiceAnimation({
 
   useEffect(() => {
     if (!isSpinning || !result) {
-      setFaceItems((prev) => ({ ...prev, front: result }))
       if (cubeRef.current) cubeRef.current.style.transform = 'rotateX(0deg) rotateY(0deg)'
       return
     }
@@ -89,15 +79,6 @@ export default function DiceAnimation({
 
     const pickItem = (): PackItem =>
       pool.length > 0 ? (pool[Math.floor(Math.random() * pool.length)] ?? result) : result
-
-    setFaceItems({
-      front: pickItem(),
-      back: pickItem(),
-      right: pickItem(),
-      left: pickItem(),
-      top: pickItem(),
-      bottom: pickItem(),
-    })
 
     const start = performance.now()
     const lastUpdate: Record<FaceKey, number> = {
@@ -151,11 +132,22 @@ export default function DiceAnimation({
       }
     }
 
-    rafRef.current = requestAnimationFrame(frame)
+    rafRef.current = requestAnimationFrame((now) => {
+      setFaceItems({
+        front: pickItem(),
+        back: pickItem(),
+        right: pickItem(),
+        left: pickItem(),
+        top: pickItem(),
+        bottom: pickItem(),
+      })
+      frame(now)
+    })
     return () => cancelAnimationFrame(rafRef.current)
   }, [spinId, isSpinning, result, pool, durationMs, onComplete])
 
   const lit = result !== null
+  const shownFaces = isSpinning && result ? faceItems : { ...faceItems, front: result }
 
   return (
     <div className="flex justify-center py-6" style={{ perspective: '900px' }}>
@@ -170,7 +162,7 @@ export default function DiceAnimation({
         }}
       >
         {FACE_KEYS.map((key) => (
-          <DieFace key={key} face={key} item={faceItems[key]} lit={lit} />
+          <DieFace key={key} face={key} item={shownFaces[key]} lit={lit} />
         ))}
       </div>
     </div>

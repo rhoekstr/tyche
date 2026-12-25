@@ -1,12 +1,5 @@
 import type { AnimationMode } from '@/types/pack'
-
-const MODES: { mode: AnimationMode; emoji: string; label: string }[] = [
-  { mode: 'slot', emoji: '🎰', label: 'Slot' },
-  { mode: 'coin', emoji: '🪙', label: 'Coin' },
-  { mode: 'dice', emoji: '🎲', label: 'Dice' },
-  { mode: 'card', emoji: '🃏', label: 'Card' },
-  { mode: 'rps', emoji: '✊', label: 'RPS' },
-]
+import { ANIMATION_MODES } from '@/utils/animation'
 
 interface Props {
   value: AnimationMode
@@ -16,7 +9,7 @@ interface Props {
 export default function AnimationPicker({ value, onChange }: Props) {
   return (
     <div className="flex gap-2 justify-center">
-      {MODES.map(({ mode, emoji, label }) => (
+      {ANIMATION_MODES.map(({ mode, emoji, label }) => (
         <button
           key={mode}
           type="button"

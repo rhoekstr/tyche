@@ -1,27 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { registerPack } from '@/hooks/usePacks'
-import { storageGet, storageSet } from '@/utils/storage'
+import { deleteCustomPack, loadCustomPacks, saveCustomPack } from '@/utils/customPacks'
+import { downloadJson } from '@/utils/downloadJson'
 import { inferDefaultAnimation } from '@/utils/inferAnimation'
 import type { FilterSchema, FilterValues, Pack, PackItem } from '@/types/pack'
-
-const CUSTOM_PACKS_KEY = 'custom-packs'
-
-export function loadCustomPacks(): Pack[] {
-  return storageGet<Pack[]>(CUSTOM_PACKS_KEY) ?? []
-}
-
-export function saveCustomPack(pack: Pack) {
-  const existing = loadCustomPacks()
-  const updated = [...existing.filter((p) => p.id !== pack.id), pack]
-  storageSet(CUSTOM_PACKS_KEY, updated)
-  registerPack(pack)
-}
-
-export function deleteCustomPack(id: string) {
-  const existing = loadCustomPacks()
-  storageSet(CUSTOM_PACKS_KEY, existing.filter((p) => p.id !== id))
-}
 
 interface ItemDraft {
   value: string
@@ -154,16 +136,6 @@ export default function CustomPackBuilder() {
     setSavedPacks(loadCustomPacks())
   }
 
-  function exportPack(pack: Pack) {
-    const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${pack.id}.json`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   // ── Item operations ──────────────────────────────────────────────────────
   const updateItem = (idx: number, patch: Partial<ItemDraft>) =>
     setItems((prev) => prev.map((it, i) => (i === idx ? { ...it, ...patch } : it)))
@@ -205,8 +177,8 @@ export default function CustomPackBuilder() {
       setItems((prev) =>
         prev.map((it) => {
           if (!it.filters[removed.key]) return it
-          const { [removed.key]: _drop, ...rest } = it.filters
-          return { ...it, filters: rest }
+          const rest = Object.entries(it.filters).filter(([key]) => key !== removed.key)
+          return { ...it, filters: Object.fromEntries(rest) }
         }),
       )
     }
@@ -509,7 +481,7 @@ export default function CustomPackBuilder() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => exportPack(pack)}
+                  onClick={() => downloadJson(`${pack.id}.json`, pack)}
                   className="text-xs uppercase tracking-widest text-white/40 hover:text-white"
                 >
                   Export

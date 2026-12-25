@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useManifest } from '@/hooks/usePacks'
-import { UTILITIES } from './UtilityStrip'
+import { UTILITIES } from '@/utils/utilityPacks'
 import type { ManifestEntry } from '@/types/pack'
 
 function scoreSearch(entry: ManifestEntry, query: string): number {
@@ -26,7 +26,7 @@ export default function Home() {
   const { manifest, loading, error } = useManifest()
   const [query, setQuery] = useState('')
 
-  const packs = manifest?.packs ?? []
+  const packs = useMemo(() => manifest?.packs ?? [], [manifest])
 
   const filtered = useMemo(() => {
     if (!query.trim()) return packs

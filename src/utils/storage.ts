@@ -16,24 +16,3 @@ export function storageSet<T>(key: string, value: T): void {
     // quota exceeded or private mode — fail silently
   }
 }
-
-export function storageRemove(key: string): void {
-  try {
-    localStorage.removeItem(PREFIX + key)
-  } catch {
-    // ignore
-  }
-}
-
-export function storageClear(prefix: string): void {
-  try {
-    const keysToRemove: string[] = []
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)
-      if (k?.startsWith(PREFIX + prefix)) keysToRemove.push(k)
-    }
-    for (const k of keysToRemove) localStorage.removeItem(k)
-  } catch {
-    // ignore
-  }
-}

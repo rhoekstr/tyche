@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { storageGet, storageSet } from '@/utils/storage'
-import { loadCustomPacks, deleteCustomPack } from '@/components/browser/CustomPackBuilder'
+import { deleteCustomPack, loadCustomPacks } from '@/utils/customPacks'
+import { downloadJson } from '@/utils/downloadJson'
 import type { UserPreferences } from '@/types/config'
 import { usePreferences } from '@/hooks/usePreferences'
 
@@ -17,20 +18,13 @@ export default function Settings() {
   }
 
   function exportAll() {
-    const bundle = {
+    downloadJson('tyche-backup.json', {
       version: '1.0',
       exportedAt: Date.now(),
       preferences: prefs,
       customPacks,
       savedConfigs: storageGet('multi-configs') ?? [],
-    }
-    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'tyche-backup.json'
-    a.click()
-    URL.revokeObjectURL(url)
+    })
   }
 
   function importAll(e: React.ChangeEvent<HTMLInputElement>) {

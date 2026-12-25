@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 import { usePreferences } from './usePreferences'
 
 /** Lazy-initialised AudioContext shared across the app. Created on first
@@ -57,26 +57,17 @@ function playTone(spec: ToneSpec): void {
 
 export function useSound() {
   const { prefs } = usePreferences()
-  const enabledRef = useRef(prefs.soundEnabled)
-  enabledRef.current = prefs.soundEnabled
-
-  /** Tick during a spin — short, snappy. */
-  const playTick = useCallback(() => {
-    if (!enabledRef.current) return
-    playTone({ freq: 880, duration: 0.04, type: 'square', gain: 0.04 })
-  }, [])
+  const enabled = prefs.soundEnabled
 
   /** Spin start — short rising swoop. */
   const playSpin = useCallback(() => {
-    if (!enabledRef.current) return
-    playTone({ freq: 320, duration: 0.18, type: 'sawtooth', gain: 0.08 })
-  }, [])
+    if (enabled) playTone({ freq: 320, duration: 0.18, type: 'sawtooth', gain: 0.08 })
+  }, [enabled])
 
   /** Result reveal — major-third chord. */
   const playLand = useCallback(() => {
-    if (!enabledRef.current) return
-    playTone({ freq: [523.25, 659.25, 783.99], duration: 0.6, type: 'sine', gain: 0.1 })
-  }, [])
+    if (enabled) playTone({ freq: [523.25, 659.25, 783.99], duration: 0.6, type: 'sine', gain: 0.1 })
+  }, [enabled])
 
-  return { playSpin, playLand, playTick, enabled: prefs.soundEnabled }
+  return { playSpin, playLand }
 }

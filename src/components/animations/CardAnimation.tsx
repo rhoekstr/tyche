@@ -1,17 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
-
-interface Props {
-  pool: PackItem[]
-  result: PackItem | null
-  spinId: number
-  isSpinning: boolean
-  onComplete: () => void
-  durationMs?: number
-}
+import { easeOutCubic, type AnimationProps } from '@/utils/animation'
 
 const TOTAL_ROTATION = 1440
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 
 const RED_SUITS = new Set(['♥', '♦', '❤️', '♦️', '♥️'])
 
@@ -22,7 +13,7 @@ export default function CardAnimation({
   isSpinning,
   onComplete,
   durationMs = 1000,
-}: Props) {
+}: AnimationProps) {
   const completeFiredRef = useRef(false)
   const rafRef = useRef<number>(0)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -30,7 +21,6 @@ export default function CardAnimation({
 
   useEffect(() => {
     if (!isSpinning || !result) {
-      setFrontItem(result)
       if (cardRef.current) cardRef.current.style.transform = 'rotateY(0deg)'
       return
     }
@@ -38,8 +28,6 @@ export default function CardAnimation({
 
     const pickItem = (): PackItem =>
       pool.length > 0 ? (pool[Math.floor(Math.random() * pool.length)] ?? result) : result
-
-    setFrontItem(pickItem())
 
     const start = performance.now()
     let lastPhase = 0
@@ -73,11 +61,15 @@ export default function CardAnimation({
       }
     }
 
-    rafRef.current = requestAnimationFrame(frame)
+    rafRef.current = requestAnimationFrame((now) => {
+      setFrontItem(pickItem())
+      frame(now)
+    })
     return () => cancelAnimationFrame(rafRef.current)
   }, [spinId, isSpinning, result, pool, durationMs, onComplete])
 
   const lit = result !== null
+  const shownFront = isSpinning && result ? frontItem : result
 
   return (
     <div className="flex justify-center" style={{ perspective: '900px' }}>
@@ -86,7 +78,7 @@ export default function CardAnimation({
         className="relative w-36 h-52 will-change-transform"
         style={{ transformStyle: 'preserve-3d', transform: 'rotateY(0deg)' }}
       >
-        <CardFront item={frontItem} lit={lit} />
+        <CardFront item={shownFront} lit={lit} />
         <CardBack />
       </div>
     </div>

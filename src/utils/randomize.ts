@@ -24,7 +24,7 @@ export function filterItems(
   )
 }
 
-export function pickRandom<T>(pool: T[], rng: () => number = Math.random): T {
+function pickRandom<T>(pool: T[], rng: () => number = Math.random): T {
   if (pool.length === 0) throw new Error('Cannot pick from empty pool')
   return pool[Math.floor(rng() * pool.length)]!
 }

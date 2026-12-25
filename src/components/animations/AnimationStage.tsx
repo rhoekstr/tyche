@@ -1,19 +1,12 @@
-import type { AnimationMode, PackItem } from '@/types/pack'
+import type { AnimationMode } from '@/types/pack'
+import type { AnimationProps } from '@/utils/animation'
 import SlotMachine from './SlotMachine'
 import CoinAnimation from './CoinAnimation'
 import DiceAnimation from './DiceAnimation'
 import CardAnimation from './CardAnimation'
 import RPSAnimation from './RPSAnimation'
 
-interface Props {
-  mode: AnimationMode
-  pool: PackItem[]
-  result: PackItem | null
-  spinId: number
-  isSpinning: boolean
-  onComplete: () => void
-  durationMs?: number
-}
+type Props = AnimationProps & { mode: AnimationMode }
 
 export default function AnimationStage(props: Props) {
   switch (props.mode) {

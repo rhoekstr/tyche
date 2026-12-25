@@ -1,13 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-
-export const UTILITIES = [
-  { path: '/utility/slot', emoji: '🎰', label: 'Slot' },
-  { path: '/utility/coin', emoji: '🪙', label: 'Coin' },
-  { path: '/utility/dice', emoji: '🎲', label: 'Dice' },
-  { path: '/utility/rps', emoji: '✂️', label: 'RPS' },
-  { path: '/utility/card', emoji: '🃏', label: 'Cards' },
-] as const
+import { UTILITIES } from '@/utils/utilityPacks'
 
 /** Desktop sidebar nav — shown only on md+ */
 export function DesktopUtilityNav() {

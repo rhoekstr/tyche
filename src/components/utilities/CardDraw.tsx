@@ -5,14 +5,8 @@ import CardAnimation from '@/components/animations/CardAnimation'
 import ResultLabel from '@/components/animations/ResultLabel'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useSound } from '@/hooks/useSound'
+import { DECK } from '@/utils/utilityPacks'
 import type { PackItem } from '@/types/pack'
-
-const SUITS = ['♠', '♥', '♦', '♣'] as const
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const
-
-const DECK: PackItem[] = SUITS.flatMap((suit) =>
-  RANKS.map((rank) => ({ value: rank, icon: suit, shortLabel: `${rank}${suit}` })),
-)
 
 function buildDeck(): DrawState {
   return initDrawState(DECK)

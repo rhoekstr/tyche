@@ -1,24 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
+import { easeOutCubic, type AnimationProps } from '@/utils/animation'
 import { shuffle } from '@/utils/randomize'
-
-interface Props {
-  pool: PackItem[]
-  result: PackItem | null
-  spinId: number
-  isSpinning: boolean
-  onComplete: () => void
-  durationMs?: number
-}
 
 const SIZE = 168
 const FACE_W = SIZE
 const FACE_H = SIZE * 1.15
 const APOTHEM = (FACE_W / 2) / Math.tan(Math.PI / 3)
 const TOTAL_ROTATION = 1440
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 
 type FaceTriple = [PackItem | null, PackItem | null, PackItem | null]
+
+const previewFaces = (pool: PackItem[]): FaceTriple => [pool[0] ?? null, pool[1] ?? null, pool[2] ?? null]
 
 function pickInitialFaces(pool: PackItem[], result: PackItem, resultSlot: number): FaceTriple {
   const others = shuffle(pool.filter((p) => p.value !== result.value))
@@ -42,25 +35,19 @@ export default function RPSAnimation({
   isSpinning,
   onComplete,
   durationMs = 1300,
-}: Props) {
+}: AnimationProps) {
   const completeFiredRef = useRef(false)
   const rafRef = useRef<number>(0)
   const prismRef = useRef<HTMLDivElement>(null)
 
-  const [faceItems, setFaceItems] = useState<FaceTriple>(() =>
-    [pool[0] ?? null, pool[1] ?? null, pool[2] ?? null] as FaceTriple,
-  )
+  const [faceItems, setFaceItems] = useState<FaceTriple>(() => previewFaces(pool))
   const [activeFaceIdx, setActiveFaceIdx] = useState<number>(0)
 
   useEffect(() => {
     if (!isSpinning) {
-      // Idle: if no result yet, show first 3 pool items as a preview;
-      // otherwise leave the cube exactly where the last spin landed it.
-      if (!result) {
-        setFaceItems([pool[0] ?? null, pool[1] ?? null, pool[2] ?? null] as FaceTriple)
-        if (prismRef.current) prismRef.current.style.transform = 'rotateY(0deg)'
-        setActiveFaceIdx(0)
-      }
+      // Idle: with no result yet, face front for the preview; otherwise
+      // leave the prism exactly where the last spin landed it.
+      if (!result && prismRef.current) prismRef.current.style.transform = 'rotateY(0deg)'
       return
     }
     if (!result) return
@@ -68,7 +55,6 @@ export default function RPSAnimation({
 
     const resultSlot = Math.floor(Math.random() * 3)
     const initial = pickInitialFaces(pool, result, resultSlot)
-    setFaceItems(initial)
 
     const finalRot = TOTAL_ROTATION + 120 * resultSlot
     const start = performance.now()
@@ -118,11 +104,16 @@ export default function RPSAnimation({
       }
     }
 
-    rafRef.current = requestAnimationFrame(frame)
+    rafRef.current = requestAnimationFrame((now) => {
+      setFaceItems(initial)
+      frame(now)
+    })
     return () => cancelAnimationFrame(rafRef.current)
   }, [spinId, isSpinning, result, pool, durationMs, onComplete])
 
   const lit = result !== null
+  // Before the first result, preview the first three items in the pool.
+  const shownFaces = !isSpinning && !result ? previewFaces(pool) : faceItems
 
   return (
     <div className="flex justify-center py-4" style={{ perspective: '1000px' }}>
@@ -139,7 +130,7 @@ export default function RPSAnimation({
         {([0, 1, 2] as const).map((i) => (
           <PrismFace
             key={i}
-            item={faceItems[i]}
+            item={shownFaces[i]}
             angleDeg={-120 * i}
             apothem={APOTHEM}
             highlighted={lit && activeFaceIdx === i}

@@ -185,7 +185,7 @@ Below every non-slot animation, renders the full result text + icon when `result
 - **`useMultiRandomizer(initialCount)`** — per-slot version. Each slot has its own pack, filters, animation override, draw state, result, and spin ID. `spin()` computes all results synchronously, then staggers each slot's stop time.
 - **`useFilters(pack)`** — manages a `FilterValues` object for one pack. Per-dimension: setFilter, toggleValue, selectAll, clearAll. Cached per-pack across the session.
 - **`usePreferences`** — `soundEnabled`, `animationSpeed`, `reducedMotion`. Synced across tabs via `storage` event. `durationFor(mode)` returns the speed-adjusted animation duration.
-- **`useSound`** — procedural Web Audio tones. `playSpin()` (sawtooth blip), `playLand()` (major-third chord), `playTick()` (square click). All gated on `prefs.soundEnabled`. AudioContext is created lazily on first user gesture.
+- **`useSound`** — procedural Web Audio tones. `playSpin()` (sawtooth blip), `playLand()` (major-third chord). All gated on `prefs.soundEnabled`. AudioContext is created lazily on first user gesture.
 
 ---
 
@@ -194,8 +194,8 @@ Below every non-slot animation, renders the full result text + icon when `result
 - **Vite 8** + **React 19** + **TypeScript 6**
 - **Tailwind CSS 4** via `@tailwindcss/vite` (no postcss config; theme tokens in `src/index.css` under `@theme`)
 - **react-router-dom 7** for client-side routing
-- **vitest** for unit tests
-- **gh-pages** for deploys (writes the build to the `gh-pages` branch)
+- **vitest** for unit tests, **oxlint** for linting
+- `scripts/deploy.sh` for deploys (commits the build to the `gh-pages` branch)
 
 Shipped JS is ~308 KB / 92 KB gzipped. CSS is ~46 KB / 8 KB gzipped.
 
@@ -248,10 +248,13 @@ src/
     storage.ts                         # localStorage wrapper with "tyche:" prefix
     faceText.ts                        # smart font sizing for small faces
     inferAnimation.ts                  # 2 → coin, 4/6/8/10/12/20 → dice, ≤52 → card, else slot
-    utilityPacks.ts                    # synthetic Coin/Dice/Cards/RPS packs for Custom Roll
+    utilityPacks.ts                    # synthetic Coin/Dice/Cards/RPS packs, the card deck, utility menu
+    animation.ts                       # AnimationProps, ANIMATION_MODES, shared easing
+    customPacks.ts                     # load / save / delete user-built lists
+    downloadJson.ts                    # export helper
   types/
     pack.ts                            # Pack, PackItem, FilterSchema, AnimationMode, sampling
-    config.ts                          # MultiSlotConfig, UserPreferences, ExportBundle
+    config.ts                          # MultiSlotConfig, UserPreferences
 public/
   CNAME                                # tyche.awrylabs.com
   favicon.svg
@@ -267,8 +270,8 @@ npm install
 npm run dev          # vite dev on port 5173 (or $PORT if set)
 npm run build        # tsc -b && vite build
 npm test             # vitest run
-npm run lint         # eslint
-npm run deploy       # build + cp 404.html + gh-pages -d dist
+npm run lint         # oxlint
+npm run deploy       # build + cp 404.html + scripts/deploy.sh
 ```
 
 `vite.config.ts` honors the `PORT` env variable when set, useful when something else holds 5173.
@@ -294,10 +297,10 @@ The list shows up immediately after a refresh — no rebuild needed in dev, just
 
 ## Adding an animation
 
-1. Create `src/components/animations/MyAnimation.tsx` matching the `AnimationProps` interface.
+1. Create `src/components/animations/MyAnimation.tsx` matching the `AnimationProps` interface in `src/utils/animation.ts`.
 2. Extend the `AnimationMode` union in `src/types/pack.ts`.
 3. Add the `mode` case in `AnimationStage.tsx`.
-4. Add an emoji + label to `AnimationPicker`'s `MODES` array and to `MultiSlot`'s `ANIMATION_OPTIONS`.
+4. Add an emoji + label to `ANIMATION_MODES` in `src/utils/animation.ts`.
 5. Add a base duration in `usePreferences`'s `BASE_DURATIONS` map.
 6. (Optional) If it has an item-count fit (like coin = 2, dice = 6), add it to `inferDefaultAnimation`.
 7. (Optional) Wire `useSound.playSpin()` / `playLand()` if the animation owns its own spin trigger.

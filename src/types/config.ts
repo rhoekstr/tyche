@@ -26,11 +26,3 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   animationSpeed: 'normal',
   reducedMotion: false,
 }
-
-export interface ExportBundle {
-  version: string
-  exportedAt: number
-  preferences?: UserPreferences
-  customPacks?: Array<{ id: string; pack: unknown }>
-  savedConfigs?: MultiSlotConfig[]
-}

@@ -1,15 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
+import type { AnimationProps } from '@/utils/animation'
 import ParticleBurst from './ParticleBurst'
-
-interface Props {
-  pool: PackItem[]
-  result: PackItem | null
-  spinId: number
-  isSpinning: boolean
-  onComplete: () => void
-  durationMs?: number
-}
 
 const ITEM_HEIGHT = 96
 const PADDING_ITEMS = 24
@@ -21,10 +13,9 @@ export default function SlotMachine({
   isSpinning,
   onComplete,
   durationMs = 1600,
-}: Props) {
+}: AnimationProps) {
   const [strip, setStrip] = useState<PackItem[]>([])
   const [burstTrigger, setBurstTrigger] = useState(0)
-  const [showResult, setShowResult] = useState(false)
   const reelRef = useRef<HTMLDivElement>(null)
   const completeFiredRef = useRef(false)
 
@@ -36,35 +27,38 @@ export default function SlotMachine({
   useEffect(() => {
     if (!isSpinning || !result || displayPool.length === 0) return
     completeFiredRef.current = false
-    setShowResult(false)
 
     const filler: PackItem[] = []
     for (let i = 0; i < PADDING_ITEMS; i++) {
       filler.push(displayPool[Math.floor(Math.random() * displayPool.length)]!)
     }
     const newStrip = [...filler, result]
-    setStrip(newStrip)
 
-    const reel = reelRef.current
-    if (!reel) return
+    const raf = requestAnimationFrame(() => {
+      setStrip(newStrip)
+      const reel = reelRef.current
+      if (!reel) return
 
-    reel.style.transition = 'none'
-    reel.style.transform = 'translate3d(0, 0, 0)'
-    void reel.offsetHeight
+      reel.style.transition = 'none'
+      reel.style.transform = 'translate3d(0, 0, 0)'
+      void reel.offsetHeight
 
-    const target = -(newStrip.length - 1) * ITEM_HEIGHT
-    reel.style.transition = `transform ${durationMs}ms cubic-bezier(0.18, 0.74, 0.14, 1)`
-    reel.style.transform = `translate3d(0, ${target}px, 0)`
+      const target = -(newStrip.length - 1) * ITEM_HEIGHT
+      reel.style.transition = `transform ${durationMs}ms cubic-bezier(0.18, 0.74, 0.14, 1)`
+      reel.style.transform = `translate3d(0, ${target}px, 0)`
+    })
 
     const handle = setTimeout(() => {
       if (completeFiredRef.current) return
       completeFiredRef.current = true
       setBurstTrigger((n) => n + 1)
-      setShowResult(true)
       onComplete()
     }, durationMs + 20)
 
-    return () => clearTimeout(handle)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(handle)
+    }
   }, [spinId, isSpinning, result, displayPool, durationMs, onComplete])
 
   const restingItem = !isSpinning && result ? result : null
@@ -86,7 +80,7 @@ export default function SlotMachine({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-black/80 to-transparent z-10" />
 
         {restingItem ? (
-          <ReelCell item={restingItem} highlighted revealed={showResult} />
+          <ReelCell item={restingItem} highlighted revealed={burstTrigger > 0} />
         ) : (
           <div ref={reelRef} className="will-change-transform">
             {strip.map((item, idx) => (

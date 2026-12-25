@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   drawWithReplacement,
   drawWithoutReplacement,
@@ -10,7 +10,7 @@ import {
 import type { FilterValues, Pack, PackItem } from '@/types/pack'
 import { resolveSampling } from '@/types/pack'
 
-export type RandomizerWarning =
+type RandomizerWarning =
   | { kind: 'empty-pool' }
   | { kind: 'pool-exhausted'; mode: 'warn' | 'block' }
   | null
@@ -34,30 +34,30 @@ export function useRandomizer(
   pack: Pack | null,
   activeFilters: FilterValues | undefined,
 ): RandomizerApi {
-  const sampling = pack ? resolveSampling(pack) : null
+  const sampling = useMemo(() => (pack ? resolveSampling(pack) : null), [pack])
 
   const pool = useMemo(() => {
     if (!pack) return []
     return filterItems(pack.items, pack.filters, activeFilters)
   }, [pack, activeFilters])
 
-  const drawStateRef = useRef<DrawState>({ remaining: [], drawn: [] })
-  const lastPackIdRef = useRef<string | null>(null)
+  const [drawState, setDrawState] = useState<DrawState>(() => initDrawState(pool))
+  const [drawStateFor, setDrawStateFor] = useState(pack?.id)
 
-  if (pack && lastPackIdRef.current !== pack.id) {
-    drawStateRef.current = initDrawState(pool)
-    lastPackIdRef.current = pack.id
+  // A different pack starts with a fresh deck.
+  if (pack && pack.id !== drawStateFor) {
+    setDrawStateFor(pack.id)
+    setDrawState(initDrawState(pool))
   }
 
   const [result, setResult] = useState<PackItem | null>(null)
   const [isSpinning, setIsSpinning] = useState(false)
   const [spinId, setSpinId] = useState(0)
   const [warning, setWarning] = useState<RandomizerWarning>(null)
-  const [_poolVersion, setPoolVersion] = useState(0)
 
   const remainingCount = sampling?.replacement
     ? pool.length
-    : drawStateRef.current.remaining.length
+    : drawState.remaining.length
 
   const canSpin = Boolean(
     pack &&
@@ -81,7 +81,7 @@ export function useRandomizer(
       return
     }
 
-    const reconciled = reconcileDrawState(drawStateRef.current, pool)
+    const reconciled = reconcileDrawState(drawState, pool)
     const filteredRemaining = reconciled.remaining.filter((i) =>
       pool.some((p) => p.value === i.value),
     )
@@ -90,32 +90,29 @@ export function useRandomizer(
       drawn: reconciled.drawn.filter((i) => pool.some((p) => p.value === i.value)),
     }
 
-    const drawPool = pool
-    const r = drawWithoutReplacement(workingState, drawPool)
-    drawStateRef.current = r.state
+    const r = drawWithoutReplacement(workingState, pool)
+    setDrawState(r.state)
     setResult(r.item)
     setIsSpinning(true)
     setSpinId((s) => s + 1)
 
     if (r.poolExhausted) {
       if (sampling.exhaustedBehavior === 'reshuffle') {
-        drawStateRef.current = initDrawState(drawPool)
+        setDrawState(initDrawState(pool))
       } else if (sampling.exhaustedBehavior === 'warn') {
         setWarning({ kind: 'pool-exhausted', mode: 'warn' })
-        drawStateRef.current = initDrawState(drawPool)
+        setDrawState(initDrawState(pool))
       } else {
         setWarning({ kind: 'pool-exhausted', mode: 'block' })
       }
-      setPoolVersion((v) => v + 1)
     }
-  }, [pack, sampling, pool, isSpinning])
+  }, [pack, sampling, pool, isSpinning, drawState])
 
   const markSpinComplete = useCallback(() => setIsSpinning(false), [])
 
   const reshuffle = useCallback(() => {
-    drawStateRef.current = initDrawState(pool)
+    setDrawState(initDrawState(pool))
     setWarning(null)
-    setPoolVersion((v) => v + 1)
   }, [pool])
 
   const acknowledgeWarning = useCallback(() => setWarning(null), [])

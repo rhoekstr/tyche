@@ -13,7 +13,7 @@ function resolvePackUrl(path: string): string {
   return `${import.meta.env.BASE_URL}${trimmed}`
 }
 
-export async function fetchManifest(): Promise<Manifest> {
+async function fetchManifest(): Promise<Manifest> {
   if (manifestCache) return manifestCache
   if (!manifestPromise) {
     manifestPromise = fetch(MANIFEST_URL)
@@ -33,7 +33,7 @@ export async function fetchManifest(): Promise<Manifest> {
   return manifestPromise
 }
 
-export async function fetchPack(id: string): Promise<Pack> {
+async function fetchPack(id: string): Promise<Pack> {
   const cached = packCache.get(id)
   if (cached) return cached
   const manifest = await fetchManifest()
@@ -52,9 +52,7 @@ export function useManifest() {
   const [loading, setLoading] = useState(!manifestCache)
 
   useEffect(() => {
-    if (manifestCache) return
     let cancelled = false
-    setLoading(true)
     fetchManifest()
       .then((m) => {
         if (!cancelled) setManifest(m)
@@ -74,52 +72,28 @@ export function useManifest() {
 }
 
 export function usePack(id: string | null | undefined) {
-  const [pack, setPack] = useState<Pack | null>(() =>
-    id ? (packCache.get(id) ?? null) : null,
-  )
-  const [error, setError] = useState<Error | null>(null)
-  const [loading, setLoading] = useState(Boolean(id) && !pack)
+  const [settled, setSettled] = useState<{ id: string; pack?: Pack; error?: Error } | null>(null)
 
   useEffect(() => {
-    if (!id) {
-      setPack(null)
-      setLoading(false)
-      return
-    }
-    const cached = packCache.get(id)
-    if (cached) {
-      setPack(cached)
-      setLoading(false)
-      return
-    }
+    if (!id || packCache.has(id)) return
     let cancelled = false
-    setLoading(true)
     fetchPack(id)
-      .then((p) => {
-        if (!cancelled) setPack(p)
+      .then((pack) => {
+        if (!cancelled) setSettled({ id, pack })
       })
-      .catch((e: Error) => {
-        if (!cancelled) setError(e)
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
+      .catch((error: Error) => {
+        if (!cancelled) setSettled({ id, error })
       })
     return () => {
       cancelled = true
     }
   }, [id])
 
-  return { pack, loading, error }
-}
-
-export function clearPackCache() {
-  packCache.clear()
-  manifestCache = null
-  manifestPromise = null
-}
-
-export function invalidatePack(id: string): void {
-  packCache.delete(id)
+  // Ignore an answer that belongs to a previously requested pack.
+  const current = settled?.id === id ? settled : null
+  const pack = (id && packCache.get(id)) || current?.pack || null
+  const error = current?.error ?? null
+  return { pack, loading: Boolean(id) && !pack && !error, error }
 }
 
 export function registerPack(pack: Pack): void {

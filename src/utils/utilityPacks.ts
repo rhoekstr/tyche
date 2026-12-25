@@ -1,10 +1,19 @@
 import type { Pack, PackItem } from '@/types/pack'
 import { registerPack } from '@/hooks/usePacks'
 
+/** The standalone utility pages, in menu order. */
+export const UTILITIES = [
+  { path: '/utility/slot', emoji: '🎰', label: 'Slot' },
+  { path: '/utility/coin', emoji: '🪙', label: 'Coin' },
+  { path: '/utility/dice', emoji: '🎲', label: 'Dice' },
+  { path: '/utility/rps', emoji: '✂️', label: 'RPS' },
+  { path: '/utility/card', emoji: '🃏', label: 'Cards' },
+] as const
+
 const SUITS = ['♠', '♥', '♦', '♣'] as const
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const
 
-const DECK: PackItem[] = SUITS.flatMap((suit) =>
+export const DECK: PackItem[] = SUITS.flatMap((suit) =>
   RANKS.map((rank) => ({ value: rank, icon: suit, shortLabel: `${rank}${suit}` })),
 )
 
@@ -97,5 +106,3 @@ export const UTILITY_PACK_OPTIONS = UTILITY_PACKS.map((p) => ({
   label: p.meta.title,
   icon: p.meta.icon,
 }))
-
-export const UTILITY_PACK_IDS = new Set(UTILITY_PACKS.map((p) => p.id))

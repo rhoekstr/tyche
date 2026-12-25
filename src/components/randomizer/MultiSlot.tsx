@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useManifest, usePack } from '@/hooks/usePacks'
 import { useMultiRandomizer } from '@/hooks/useMultiRandomizer'
 import { defaultActiveFilters } from '@/utils/randomize'
+import { ANIMATION_MODES } from '@/utils/animation'
+import { downloadJson } from '@/utils/downloadJson'
 import { storageGet, storageSet } from '@/utils/storage'
 import { ensureUtilityPacksRegistered, UTILITY_PACK_OPTIONS } from '@/utils/utilityPacks'
 import AnimationStage from '@/components/animations/AnimationStage'
@@ -12,14 +14,6 @@ import type { MultiSlotConfig, SlotConfig } from '@/types/config'
 import type { AnimationMode, FilterValues, Pack } from '@/types/pack'
 
 const SAVED_KEY = 'multi-configs'
-
-const ANIMATION_OPTIONS: { mode: AnimationMode; emoji: string; label: string }[] = [
-  { mode: 'slot', emoji: '🎰', label: 'Slot' },
-  { mode: 'coin', emoji: '🪙', label: 'Coin' },
-  { mode: 'dice', emoji: '🎲', label: 'Dice' },
-  { mode: 'card', emoji: '🃏', label: 'Card' },
-  { mode: 'rps', emoji: '✊', label: 'RPS' },
-]
 
 ensureUtilityPacksRegistered()
 
@@ -87,17 +81,6 @@ export default function MultiSlot() {
     storageSet(SAVED_KEY, next)
   }
 
-  function exportConfig() {
-    const data = JSON.stringify(savedConfigs, null, 2)
-    const blob = new Blob([data], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'tyche-configs.json'
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   function importConfig(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -144,7 +127,7 @@ export default function MultiSlot() {
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-widest text-white/60">Saved</span>
             <div className="flex gap-3 text-xs">
-              <button type="button" onClick={exportConfig} className="text-neon-cyan/80 hover:text-neon-cyan uppercase tracking-widest">
+              <button type="button" onClick={() => downloadJson('tyche-configs.json', savedConfigs)} className="text-neon-cyan/80 hover:text-neon-cyan uppercase tracking-widest">
                 Export JSON
               </button>
               <label className="text-neon-acid/80 hover:text-neon-acid uppercase tracking-widest cursor-pointer">
@@ -380,7 +363,7 @@ function SlotCard({
           className="bg-ink-veil text-white text-xs rounded-lg px-2 py-1 ring-1 ring-white/15 focus:ring-neon-violet outline-none cursor-pointer disabled:opacity-40"
         >
           <option value="">Auto ({effectiveAnimation})</option>
-          {ANIMATION_OPTIONS.map((opt) => (
+          {ANIMATION_MODES.map((opt) => (
             <option key={opt.mode} value={opt.mode}>{opt.emoji} {opt.label}</option>
           ))}
         </select>

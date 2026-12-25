@@ -1,18 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PackItem } from '@/types/pack'
+import { easeOutCubic, type AnimationProps } from '@/utils/animation'
 import { faceLabel } from '@/utils/faceText'
 
-interface Props {
-  pool: PackItem[]
-  result: PackItem | null
-  spinId: number
-  isSpinning: boolean
-  onComplete: () => void
-  durationMs?: number
-}
-
 const TOTAL_ROTATION = 1440
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 
 export default function CoinAnimation({
   pool,
@@ -21,7 +12,7 @@ export default function CoinAnimation({
   isSpinning,
   onComplete,
   durationMs = 1200,
-}: Props) {
+}: AnimationProps) {
   const completeFiredRef = useRef(false)
   const rafRef = useRef<number>(0)
   const coinRef = useRef<HTMLDivElement>(null)
@@ -30,7 +21,6 @@ export default function CoinAnimation({
 
   useEffect(() => {
     if (!isSpinning || !result) {
-      setFrontItem(result)
       if (coinRef.current) coinRef.current.style.transform = 'rotateY(0deg)'
       return
     }
@@ -38,9 +28,6 @@ export default function CoinAnimation({
 
     const pickItem = (): PackItem =>
       pool.length > 0 ? (pool[Math.floor(Math.random() * pool.length)] ?? result) : result
-
-    setFrontItem(pickItem())
-    setBackItem(pickItem())
 
     const start = performance.now()
     let lastPhase = 0
@@ -77,11 +64,16 @@ export default function CoinAnimation({
       }
     }
 
-    rafRef.current = requestAnimationFrame(frame)
+    rafRef.current = requestAnimationFrame((now) => {
+      setFrontItem(pickItem())
+      setBackItem(pickItem())
+      frame(now)
+    })
     return () => cancelAnimationFrame(rafRef.current)
   }, [spinId, isSpinning, result, pool, durationMs, onComplete])
 
   const lit = result !== null
+  const shownFront = isSpinning && result ? frontItem : result
 
   return (
     <div className="flex justify-center" style={{ perspective: '800px' }}>
@@ -90,7 +82,7 @@ export default function CoinAnimation({
         className="relative w-48 h-48 will-change-transform"
         style={{ transformStyle: 'preserve-3d', transform: 'rotateY(0deg)' }}
       >
-        <CoinFace side="front" item={frontItem} lit={lit} />
+        <CoinFace side="front" item={shownFront} lit={lit} />
         <CoinFace side="back" item={backItem} lit={lit} />
       </div>
     </div>

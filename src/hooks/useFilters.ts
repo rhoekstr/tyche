@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { defaultActiveFilters } from '@/utils/randomize'
 import type { FilterValues, Pack } from '@/types/pack'
 
@@ -16,29 +16,20 @@ export interface FiltersApi {
   totalPossible: number
 }
 
+function initialFilters(pack: Pack | null): FilterValues {
+  if (!pack) return {}
+  return sessionCache.get(pack.id) ?? defaultActiveFilters(pack)
+}
+
 export function useFilters(pack: Pack | null): FiltersApi {
-  const defaultRef = useRef<FilterValues>({})
+  const [activeFilters, setActiveFilters] = useState<FilterValues>(() => initialFilters(pack))
 
-  const [activeFilters, setActiveFilters] = useState<FilterValues>(() => {
-    if (!pack) return {}
-    const cached = sessionCache.get(pack.id)
-    if (cached) return cached
-    const def = defaultActiveFilters(pack)
-    defaultRef.current = def
-    return def
-  })
-
-  useEffect(() => {
-    if (!pack) return
-    const cached = sessionCache.get(pack.id)
-    if (cached) {
-      setActiveFilters(cached)
-    } else {
-      const def = defaultActiveFilters(pack)
-      defaultRef.current = def
-      setActiveFilters(def)
-    }
-  }, [pack])
+  // When the pack changes, switch to its remembered filters before rendering.
+  const [filtersFor, setFiltersFor] = useState(pack)
+  if (pack !== filtersFor) {
+    setFiltersFor(pack)
+    if (pack) setActiveFilters(initialFilters(pack))
+  }
 
   // Persist to session cache whenever filters change
   useEffect(() => {
@@ -77,9 +68,7 @@ export function useFilters(pack: Pack | null): FiltersApi {
 
   const resetToDefault = useCallback(() => {
     if (!pack) return
-    const def = defaultActiveFilters(pack)
-    defaultRef.current = def
-    setActiveFilters(def)
+    setActiveFilters(defaultActiveFilters(pack))
   }, [pack])
 
   // Count active filters (dimensions with fewer than all values selected)

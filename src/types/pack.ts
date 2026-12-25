@@ -66,7 +66,7 @@ export interface Manifest {
   packs: ManifestEntry[]
 }
 
-export const DEFAULT_SAMPLING: Required<SamplingConfig> = {
+const DEFAULT_SAMPLING: Required<SamplingConfig> = {
   replacement: true,
   showRemaining: false,
   exhaustedBehavior: 'reshuffle',

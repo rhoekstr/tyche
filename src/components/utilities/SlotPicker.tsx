@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchPack, useManifest } from '@/hooks/usePacks'
+import { useManifest, usePack } from '@/hooks/usePacks'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useSound } from '@/hooks/useSound'
 import { drawWithReplacement } from '@/utils/randomize'
 import SlotMachine from '@/components/animations/SlotMachine'
-import type { Pack, PackItem } from '@/types/pack'
+import type { PackItem } from '@/types/pack'
 
 /** Generic slot-machine utility — pick any list and spin. */
 export default function SlotPicker() {
@@ -14,8 +14,7 @@ export default function SlotPicker() {
   const sound = useSound()
 
   const [packId, setPackId] = useState<string>('')
-  const [pack, setPack] = useState<Pack | null>(null)
-  const [packLoading, setPackLoading] = useState(false)
+  const { pack, loading: packLoading } = usePack(packId)
   const [result, setResult] = useState<PackItem | null>(null)
   const [spinId, setSpinId] = useState(0)
   const [isSpinning, setIsSpinning] = useState(false)
@@ -24,17 +23,6 @@ export default function SlotPicker() {
     () => manifest?.packs.map((p) => ({ id: p.id, label: p.meta.title, icon: p.meta.icon })) ?? [],
     [manifest],
   )
-
-  useEffect(() => {
-    if (!packId) { setPack(null); setResult(null); return }
-    setPackLoading(true)
-    let cancelled = false
-    fetchPack(packId)
-      .then((p) => { if (!cancelled) { setPack(p); setResult(null) } })
-      .catch(() => { if (!cancelled) setPack(null) })
-      .finally(() => { if (!cancelled) setPackLoading(false) })
-    return () => { cancelled = true }
-  }, [packId])
 
   const spin = useCallback(() => {
     if (isSpinning || !pack) return
@@ -66,7 +54,10 @@ export default function SlotPicker() {
         <label className="block text-[10px] uppercase tracking-widest text-white/40 mb-2">List</label>
         <select
           value={packId}
-          onChange={(e) => setPackId(e.target.value)}
+          onChange={(e) => {
+            setPackId(e.target.value)
+            setResult(null)
+          }}
           disabled={isSpinning}
           className="w-full bg-ink-veil text-white text-sm rounded-xl px-4 py-3 ring-1 ring-white/15 focus:ring-neon-violet outline-none cursor-pointer disabled:opacity-50"
         >
