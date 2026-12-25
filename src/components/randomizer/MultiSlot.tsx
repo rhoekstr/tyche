@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from '@/components/layout/Link'
-import { useManifest, usePack } from '@/hooks/usePacks'
+import { useLists } from '@/hooks/useLists'
+import { usePack } from '@/hooks/usePacks'
 import { MAX_SLOTS, useMultiRandomizer } from '@/hooks/useMultiRandomizer'
 import { keepKnownFilters } from '@/utils/randomize'
 import { ANIMATION_MODES } from '@/utils/animation'
@@ -9,6 +10,7 @@ import { storageGet, storageSet } from '@/utils/storage'
 import { ensureUtilityPacksRegistered, UTILITY_PACK_OPTIONS } from '@/utils/utilityPacks'
 import AnimationStage from '@/components/animations/AnimationStage'
 import ResultLabel from '@/components/animations/ResultLabel'
+import ListOptions from '@/components/randomizer/ListOptions'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useSound } from '@/hooks/useSound'
 import type { MultiSlotConfig, SlotConfig } from '@/types/config'
@@ -22,7 +24,7 @@ ensureUtilityPacksRegistered()
 const noop = () => {}
 
 export default function MultiSlot() {
-  const { manifest } = useManifest()
+  const lists = useLists()
   const { reducedMotion, durationFor } = usePreferences()
   const multi = useMultiRandomizer(2, reducedMotion)
   const sound = useSound()
@@ -44,20 +46,6 @@ export default function MultiSlot() {
   const handleSpin = () => {
     if (multi.spin()) sound.playSpin()
   }
-
-  const packOptions = useMemo<PackOption[]>(() => {
-    const fromManifest =
-      manifest?.packs.map((p) => ({
-        id: p.id,
-        label: p.meta.title,
-        icon: p.meta.icon,
-        group: 'Lists' as const,
-      })) ?? []
-    return [
-      ...UTILITY_PACK_OPTIONS.map((u) => ({ ...u, group: 'Utilities' as const })),
-      ...fromManifest,
-    ]
-  }, [manifest])
 
   function saveConfig() {
     if (!configName.trim()) return
@@ -182,7 +170,7 @@ export default function MultiSlot() {
             key={slot.id}
             slot={slot}
             index={idx}
-            packOptions={packOptions}
+            lists={lists}
             onPackChange={(packId) => {
               multi.updateSlot(slot.id, { packId, pack: null, activeFilters: {}, animation: null })
             }}
@@ -271,17 +259,10 @@ export default function MultiSlot() {
   )
 }
 
-interface PackOption {
-  id: string
-  label: string
-  icon: string
-  group: 'Utilities' | 'Lists'
-}
-
 function SlotCard({
   slot,
   index,
-  packOptions,
+  lists,
   onPackChange,
   onPackLoaded,
   onAnimationChange,
@@ -290,7 +271,7 @@ function SlotCard({
 }: {
   slot: ReturnType<typeof useMultiRandomizer>['slots'][number]
   index: number
-  packOptions: PackOption[]
+  lists: ReturnType<typeof useLists>
   onPackChange: (packId: string | null) => void
   onPackLoaded: (pack: Pack) => void
   onAnimationChange: (animation: AnimationMode | null) => void
@@ -306,8 +287,6 @@ function SlotCard({
     }
   }, [pack, slot.packId, slot.pack, onPackLoaded])
 
-  const utilities = packOptions.filter((p) => p.group === 'Utilities')
-  const lists = packOptions.filter((p) => p.group === 'Lists')
   const effectiveAnimation = slot.animation ?? slot.pack?.meta.defaultAnimation ?? 'slot'
   const hasFilters = !!slot.pack?.filters && Object.keys(slot.pack.filters).length > 0
 
@@ -328,20 +307,12 @@ function SlotCard({
           className="flex-1 min-w-0 bg-ink-veil text-white text-sm rounded-xl px-3 py-2 ring-1 ring-white/15 focus:ring-neon-violet outline-none cursor-pointer"
         >
           <option value="">Select…</option>
-          {utilities.length > 0 && (
-            <optgroup label="Utilities">
-              {utilities.map((opt) => (
-                <option key={opt.id} value={opt.id}>{opt.icon} {opt.label}</option>
-              ))}
-            </optgroup>
-          )}
-          {lists.length > 0 && (
-            <optgroup label="Lists">
-              {lists.map((opt) => (
-                <option key={opt.id} value={opt.id}>{opt.icon} {opt.label}</option>
-              ))}
-            </optgroup>
-          )}
+          <optgroup label="Utilities">
+            {UTILITY_PACK_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.icon} {opt.label}</option>
+            ))}
+          </optgroup>
+          <ListOptions yours={lists.yours} builtIn={lists.builtIn} />
         </select>
 
         <button

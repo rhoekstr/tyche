@@ -1,11 +1,7 @@
 import { useMemo, useState } from 'react'
 import Link from '@/components/layout/Link'
-import { useManifest } from '@/hooks/usePacks'
-import { customListEntries } from '@/utils/customPacks'
+import { useLists, type ListEntry } from '@/hooks/useLists'
 import { UTILITIES } from '@/utils/utilityPacks'
-import type { ManifestEntry } from '@/types/pack'
-
-type ListEntry = Pick<ManifestEntry, 'id' | 'meta'>
 
 function scoreSearch(entry: ListEntry, query: string): number {
   const q = query.toLowerCase()
@@ -26,15 +22,10 @@ function scoreSearch(entry: ListEntry, query: string): number {
 }
 
 export default function Home() {
-  const { manifest, loading, error } = useManifest()
+  const { yours, builtIn, loading, error } = useLists()
   const [query, setQuery] = useState('')
 
-  // The user's own lists come first. One with a built-in list's id replaces it.
-  const [custom] = useState(customListEntries)
-  const packs = useMemo(() => {
-    const ids = new Set(custom.map((e) => e.id))
-    return [...custom, ...(manifest?.packs ?? []).filter((e) => !ids.has(e.id))]
-  }, [custom, manifest])
+  const packs = useMemo(() => [...yours, ...builtIn], [yours, builtIn])
 
   const filtered = useMemo(() => {
     if (!query.trim()) return packs

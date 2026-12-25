@@ -1,32 +1,35 @@
+import { inferDefaultAnimation } from '@/utils/inferAnimation'
 import { storageGet, storageSet } from '@/utils/storage'
-import type { ManifestEntry, Pack } from '@/types/pack'
+import type { Pack } from '@/types/pack'
 
 const CUSTOM_PACKS_KEY = 'custom-packs'
 
+/** The user's own lists. Imported ones can lack any detail, so gaps are filled in here. */
 export function loadCustomPacks(): Pack[] {
-  return storageGet<Pack[]>(CUSTOM_PACKS_KEY) ?? []
+  const saved = storageGet<(Partial<Pack> & { id: string })[]>(CUSTOM_PACKS_KEY) ?? []
+  return saved.map((pack) => {
+    const items = Array.isArray(pack.items) ? pack.items : []
+    const title = pack.meta?.title || pack.id
+    return {
+      version: '1.0',
+      ...pack,
+      items,
+      meta: {
+        source: 'custom',
+        ...pack.meta,
+        title,
+        description: pack.meta?.description ?? '',
+        icon: pack.meta?.icon || '📋',
+        defaultAnimation: pack.meta?.defaultAnimation ?? inferDefaultAnimation(items.length),
+        tags: pack.meta?.tags ?? [],
+        hierarchy: pack.meta?.hierarchy ?? { level1: 'Custom', level2: title },
+      },
+    }
+  })
 }
 
 export function findCustomPack(id: string): Pack | undefined {
   return loadCustomPacks().find((p) => p.id === id)
-}
-
-/** The user's lists in the shape Home shows. Imported ones can lack any of these details. */
-export function customListEntries(): Pick<ManifestEntry, 'id' | 'meta'>[] {
-  return loadCustomPacks().map(({ id, meta, items }) => {
-    const count = items?.length ?? 0
-    return {
-      id,
-      meta: {
-        ...meta,
-        title: meta?.title || id,
-        description: meta?.description ?? '',
-        icon: meta?.icon || '📋',
-        tags: meta?.tags ?? [],
-        hierarchy: { level1: 'Your Lists', level2: `${count} ${count === 1 ? 'item' : 'items'}` },
-      },
-    }
-  })
 }
 
 export function saveCustomPack(pack: Pack) {

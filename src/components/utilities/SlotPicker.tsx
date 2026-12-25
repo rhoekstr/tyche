@@ -1,15 +1,17 @@
 import { useCallback, useMemo, useState } from 'react'
 import Link from '@/components/layout/Link'
-import { useManifest, usePack } from '@/hooks/usePacks'
+import { useLists } from '@/hooks/useLists'
+import { usePack } from '@/hooks/usePacks'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useSound } from '@/hooks/useSound'
 import { drawWithReplacement } from '@/utils/randomize'
 import SlotMachine from '@/components/animations/SlotMachine'
+import ListOptions from '@/components/randomizer/ListOptions'
 import type { PackItem } from '@/types/pack'
 
 /** Generic slot-machine utility — pick any list and spin. */
 export default function SlotPicker() {
-  const { manifest } = useManifest()
+  const { yours, builtIn } = useLists()
   const { durationFor } = usePreferences()
   const sound = useSound()
 
@@ -19,15 +21,9 @@ export default function SlotPicker() {
   const [spinId, setSpinId] = useState(0)
   const [isSpinning, setIsSpinning] = useState(false)
 
-  const pickerOptions = useMemo(
-    () => manifest?.packs.map((p) => ({ id: p.id, label: p.meta.title, icon: p.meta.icon })) ?? [],
-    [manifest],
-  )
-
   const spin = useCallback(() => {
-    if (isSpinning || !pack) return
+    if (isSpinning || !pack?.items.length) return
     const item = drawWithReplacement(pack.items)
-    if (!item) return
     sound.playSpin()
     setResult(item)
     setSpinId((n) => n + 1)
@@ -62,9 +58,7 @@ export default function SlotPicker() {
           className="w-full bg-ink-veil text-white text-sm rounded-xl px-4 py-3 ring-1 ring-white/15 focus:ring-neon-violet outline-none cursor-pointer disabled:opacity-50"
         >
           <option value="">Select a list…</option>
-          {pickerOptions.map((opt) => (
-            <option key={opt.id} value={opt.id}>{opt.icon} {opt.label}</option>
-          ))}
+          <ListOptions yours={yours} builtIn={builtIn} />
         </select>
         {packLoading && <p className="mt-2 text-xs text-white/40">Loading…</p>}
       </div>
@@ -90,7 +84,7 @@ export default function SlotPicker() {
         <button
           type="button"
           onClick={spin}
-          disabled={!pack || isSpinning}
+          disabled={!pack?.items.length || isSpinning}
           className={`text-display text-xl uppercase tracking-widest px-10 py-4 rounded-full bg-gradient-to-r from-neon-magenta via-neon-violet to-neon-cobalt text-white hover:brightness-110 active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed ${
             isSpinning ? 'btn-spin-active' : 'shadow-[0_0_40px_-8px_rgba(255,43,214,0.8)]'
           }`}

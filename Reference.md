@@ -39,7 +39,7 @@ Spin a single list. Components:
 
 ### Utilities (sidebar)
 Standalone randomizers without a pack picker:
-- `/utility/slot` — pick any list and spin a slot reel
+- `/utility/slot` — pick any list, the user's own included, and spin a slot reel
 - `/utility/coin` — heads/tails 3D coin flip
 - `/utility/dice` — d4–d1000 with selectable sides
 - `/utility/rps` — rock/paper/scissors prism
@@ -47,7 +47,7 @@ Standalone randomizers without a pack picker:
 
 ### Custom Roll (`/multi`)
 Combine up to 8 lists or utilities into one decision. Each slot has:
-- Pack picker (groups Utilities at top, then all Lists)
+- Pack picker (Utilities at top, then the user's own lists, then the official ones)
 - Animation override dropdown
 - Filter editor (gear icon next to the picker; opens chip toggles for that list's filter dimensions)
 - × remove
@@ -230,6 +230,7 @@ src/
     randomizer/
       Randomizer.tsx                   # /pack/:id
       MultiSlot.tsx                    # /multi (Custom Roll)
+      ListOptions.tsx                  # the choices in a list picker
       FilterPanel.tsx                  # collapsible filters on a single pack
     utilities/
       SlotPicker.tsx                   # /utility/slot
@@ -239,6 +240,7 @@ src/
       CardDraw.tsx                     # /utility/card
   hooks/
     usePacks.ts
+    useLists.ts                        # the user's own + built-in lists, for Home and the pickers
     useRandomizer.ts
     useMultiRandomizer.ts
     useFilters.ts
