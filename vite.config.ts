@@ -1,11 +1,12 @@
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
+import { pages } from './scripts/pages.ts'
 
 const envPort = process.env.PORT ? Number(process.env.PORT) : undefined
 
 export default defineConfig({
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), pages()],
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   resolve: {
     alias: {

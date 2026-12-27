@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from '@/components/layout/Link'
 import { usePageId } from '@/utils/navigation'
+import { listTitle } from '@/utils/pageInfo'
 import { usePack } from '@/hooks/usePacks'
 import { useRandomizer } from '@/hooks/useRandomizer'
 import { useFilters } from '@/hooks/useFilters'
@@ -15,6 +16,10 @@ import type { AnimationMode } from '@/types/pack'
 export default function Randomizer() {
   const id = usePageId()
   const { pack, loading, error } = usePack(id)
+
+  useEffect(() => {
+    if (pack) document.title = listTitle(pack.meta.title)
+  }, [pack])
 
   const filters = useFilters(pack ?? null)
   const randomizer = useRandomizer(pack ?? null, filters.activeFilters)

@@ -11,6 +11,8 @@ import DiceRoll from '@/components/utilities/DiceRoll'
 import RPS from '@/components/utilities/RPS'
 import CardDraw from '@/components/utilities/CardDraw'
 import SlotPicker from '@/components/utilities/SlotPicker'
+import type { PagePath } from '@/utils/pageInfo'
+import type { ReactNode } from 'react'
 
 export default function App() {
   return (
@@ -28,7 +30,7 @@ export default function App() {
           '/utility/rps': <RPS />,
           '/utility/card': <CardDraw />,
           '/utility/slot': <SlotPicker />,
-        }}
+        } satisfies Record<PagePath | '/pack/:id', ReactNode>}
       />
     </Shell>
   )

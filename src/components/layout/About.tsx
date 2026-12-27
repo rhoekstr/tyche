@@ -121,6 +121,15 @@ export default function About() {
             >
               <em>awry</em><strong>Labs</strong>
             </a>
+            , which has{' '}
+            <a
+              href="https://awrylabs.com/tyche.html"
+              target="_blank"
+              rel="noreferrer"
+              className="text-neon-cyan hover:text-white underline"
+            >
+              a page about it
+            </a>
             . Got a list idea?{' '}
             <a
               href="mailto:coffee@awrylabs.com?subject=Tyche%20List%20Suggestion"

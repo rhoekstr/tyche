@@ -8,7 +8,7 @@ Live: <https://tyche.awrylabs.com>
 
 ## What it is
 
-Tyche is a single-page web app that picks something random from a list. The "list" is the unit of value: every screen in the app is some flavor of *show me one of these things*. There are 27 official lists shipped with the app (cuisines, dishes, Disney rides, workouts, party games, scenarios, etc.) and you can build your own.
+Tyche is a single-page web app that picks something random from a list. The "list" is the unit of value: every screen in the app is some flavor of *show me one of these things*. There are 28 official lists shipped with the app (cuisines, dishes, Disney rides, workouts, party games, scenarios, etc.) and you can build your own.
 
 Five animation styles wrap the same underlying randomizer logic — slot machine, flipping coin, tumbling die, card flip, and a triangular RPS prism — so the visual matches the metaphor of the choice.
 
@@ -258,12 +258,19 @@ src/
     customPacks.ts                     # load / save / delete user-built lists
     downloadJson.ts                    # export helper
     navigation.ts                      # usePathname, usePageId, navigate
+    pageInfo.ts                        # each page's title and description, for the app and the build
   types/
     pack.ts                            # Pack, PackItem, FilterSchema, AnimationMode, sampling
     config.ts                          # MultiSlotConfig, UserPreferences
+scripts/
+  pages.ts                             # Vite plugin: an HTML file per page, plus the sitemap
+  deploy.sh
 public/
   CNAME                                # tyche.awrylabs.com
   favicon.svg
+  apple-touch-icon.png                 # 180x180, the T of the wordmark
+  share.jpg                            # 1200x630 link preview, a capture of the app
+  robots.txt
   data/
     manifest.json
     packs/*.json
@@ -288,7 +295,18 @@ npm run deploy       # build + cp 404.html + scripts/deploy.sh
 npm run deploy
 ```
 
-This script builds, copies `dist/index.html` to `dist/404.html` (so SPA routes survive a hard refresh on GitHub Pages), and pushes `dist/` to the `gh-pages` branch. GitHub Pages serves it on `tyche.awrylabs.com` (CNAME set via the file in `public/`). Fastly caches at the edge for 600s, so a deploy takes up to ~10 minutes to fully propagate.
+This script builds, copies `dist/index.html` to `dist/404.html` (so SPA routes survive a hard refresh on GitHub Pages), and pushes `dist/` to the `gh-pages` branch. The copy catches addresses with no file of their own, such as the user's own lists; GitHub Pages sends those with status 404. GitHub Pages serves it on `tyche.awrylabs.com` (CNAME set via the file in `public/`). Fastly caches at the edge for 600s, so a deploy takes up to ~10 minutes to fully propagate.
+
+---
+
+### Pages for search engines and link previews
+
+The build writes an HTML file for every route and every built-in list (`about.html`, `pack/cocktails.html`), so each address answers with status 200 and its own title, description, canonical link and share tags. `about.html` serves `/about` directly; `about/index.html` would redirect to `/about/`.
+
+- Titles and descriptions of the fixed pages are in `src/utils/pageInfo.ts`. A route in `App.tsx` without an entry there, or the reverse, fails the type-check.
+- Pages for lists come from `manifest.json` and the list files, so a new list gets its page and sitemap entry on the next build.
+- Each file also holds a short plain-text intro inside `#root`, for readers without JavaScript. It is hidden when JavaScript runs, and the app replaces it.
+- `Pages.tsx` keeps the title and canonical link right as the user moves around the app.
 
 ---
 
