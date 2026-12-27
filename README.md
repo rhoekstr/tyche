@@ -13,3 +13,5 @@ npm run build
 ```
 
 Built with Preact, TypeScript, Vite and Tailwind. [Reference.md](./Reference.md) covers how it works and how to add a list.
+
+Licensed under [MIT](LICENSE). The Bungee and Space Grotesk fonts keep their own license, the [SIL Open Font License](https://openfontlicense.org/).
