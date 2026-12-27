@@ -4,6 +4,8 @@ A psychedelic randomizer for the small decisions you can't make. Pick a list, hi
 
 Live at [tyche.awrylabs.com](https://tyche.awrylabs.com). Everything runs in your browser: no account, no tracking ([privacy policy](https://awrylabs.com/tyche/privacy/)).
 
+Made by [awryLabs](https://awrylabs.com/). [More about Tyche](https://awrylabs.com/tyche.html).
+
 ```sh
 npm install
 npm run dev      # local server
