@@ -23,5 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local guide for Claude Code
+# Local files for coding agents
 CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/

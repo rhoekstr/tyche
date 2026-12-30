@@ -1,0 +1,4 @@
+# Git-ignored files that Claude Code copies into each new worktree
+CLAUDE.md
+CLAUDE.local.md
+.claude/launch.json
