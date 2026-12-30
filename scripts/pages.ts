@@ -62,8 +62,9 @@ function intro({ path, title, description }: Page): string {
   const about =
     'Tyche is a free random picker that runs in your browser, with no account and no tracking. ' +
     'Choose a ready-made list or write your own, then spin a slot machine, coin, die, card or prism to get an answer.'
+  const more = '<p><a href="https://awrylabs.com/tyche.html">About Tyche</a></p>'
   const own = path === '/' ? '' : `<h2>${escape(title)}</h2>`
-  return `<div id="intro"><h1>Tyche</h1>${own}<p>${escape(description)}</p><p>${about}</p></div>`
+  return `<div id="intro"><h1>Tyche</h1>${own}<p>${escape(description)}</p><p>${about}</p>${more}</div>`
 }
 
 export const renderPage = (template: string, page: Page) =>

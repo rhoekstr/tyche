@@ -18,6 +18,7 @@ describe('pages', () => {
       const url = `https://tyche.awrylabs.com${page.path}`
       expect(renderPage(template, page)).toContain(`<link rel="canonical" href="${url}" />`)
       expect(map).toContain(`<loc>${url}</loc>`)
+      expect(renderPage(template, page)).toContain('<a href="https://awrylabs.com/tyche.html">About Tyche</a>')
     }
   })
 
