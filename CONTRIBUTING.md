@@ -1,7 +1,7 @@
 # Contributing to Tyche
 
 Thanks for helping. Small fixes can go straight to a pull request. For anything bigger, please
-[open an issue](https://github.com/rhoekstr/tyche/issues) first, so you don't spend time on something that won't fit.
+[open an issue](https://github.com/rhoekstr/tyche/issues) first, so we can agree on the approach.
 
 ## What fits
 
@@ -10,11 +10,11 @@ Thanks for helping. Small fixes can go straight to a pull request. For anything 
 - **Bug fixes**, and improvements to accessibility, speed or phone layout.
 - **New animations.** See [Adding an animation](./Reference.md#adding-an-animation).
 
-## What doesn't
+## What to keep
 
-- Tracking, analytics, ads or accounts. Everything people save in Tyche stays in their browser.
-- Anything that needs a server.
-- Heavy dependencies. Tyche ships very few, so check what a package brings with it before you suggest one.
+- **Privacy.** Everything people save stays in their browser, with no accounts, ads or tracking.
+- **A static site.** The whole app runs in the browser.
+- **Few dependencies.** Check what a package brings with it before you suggest one.
 
 ## Set up
 

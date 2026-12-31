@@ -35,7 +35,7 @@ export const PAGES = {
   '/about': {
     title: titled('About'),
     description:
-      'How Tyche picks for you, why it is named after the Greek goddess of fortune, and why it needs no account and does no tracking.',
+      'How Tyche picks for you, why it is named after the Greek goddess of fortune, and how your lists stay on your device.',
   },
   '/utility/coin': {
     title: titled('Flip a coin'),

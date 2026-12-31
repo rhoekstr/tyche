@@ -28,7 +28,7 @@ export default function About() {
           </p>
           <p className="mt-3">
             Five animation styles — slot machine, flipping coin, tumbling die, card flip,
-            and a triangular RPS prism — each lets you swap the visual, not the result.
+            and a triangular RPS prism — show the same random pick in different ways.
             Items can have icons and short labels for the small faces, and filters let you
             narrow a long list ("Disney rides at EPCOT, low thrill") before spinning.
           </p>
@@ -66,11 +66,11 @@ export default function About() {
             <li>
               <strong className="text-white">Filters</strong>: lists like Disney rides have
               filter tags (park, thrill level). Open the Filters panel to narrow the pool.
-              Default is everything available — opt in to filters by selecting chips.
+              Every item is in play until you select a chip.
             </li>
             <li>
               <strong className="text-white">Utilities</strong>: standalone Slot, Coin, Dice,
-              RPS, and Cards in the sidebar — handy when you don't need a custom list.
+              RPS, and Cards in the sidebar, ready for a quick pick.
             </li>
             <li>
               <strong className="text-white">Custom Roll</strong>: combine up to 8 lists or
@@ -93,8 +93,8 @@ export default function About() {
           </h3>
           <p>
             Everything runs in your browser. Custom lists, saved Custom Rolls, and preferences
-            live in your device's local storage. Nothing is uploaded; there's no account, no
-            tracking, no server-side anything. The app itself is a static site.{' '}
+            are saved in your device's local storage and stay there, with no account and no
+            tracking.{' '}
             <a
               href="https://awrylabs.com/tyche/privacy/"
               target="_blank"
